@@ -2,9 +2,6 @@ package com.hikmethankolay.template;
 
 import static org.assertj.core.api.Assertions.fail;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.networknt.schema.InputFormat;
 import com.networknt.schema.Schema;
 import com.networknt.schema.SchemaRegistry;
@@ -30,6 +27,9 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultMatcher;
 import org.springframework.web.servlet.HandlerMapping;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Checks every response of the integration tests against the committed {@code api/openapi.json}: the
@@ -60,8 +60,8 @@ final class OpenApiConformance implements ResultMatcher {
             throw new UncheckedIOException("Cannot read " + SPEC.toAbsolutePath(), ex);
         }
         spec.path("paths")
-                .fieldNames()
-                .forEachRemaining(path -> paths.add(Map.entry(
+                .propertyNames()
+                .forEach(path -> paths.add(Map.entry(
                         path, Pattern.compile(Pattern.quote(path).replaceAll("\\{[^}]+}", "\\\\E[^/]+\\\\Q")))));
         paths.sort(Comparator.comparing(entry -> entry.getKey().contains("{")));
     }
@@ -104,7 +104,7 @@ final class OpenApiConformance implements ResultMatcher {
         }
         MediaType actual = MediaType.parseMediaType(response.getContentType());
         String mediaType = null;
-        for (String candidate : (Iterable<String>) content::fieldNames) {
+        for (String candidate : content.propertyNames()) {
             if (MediaType.parseMediaType(candidate).equalsTypeAndSubtype(actual)) {
                 mediaType = candidate;
             }
@@ -137,12 +137,12 @@ final class OpenApiConformance implements ResultMatcher {
 
     /** Follows a {@code $ref} to a shared response. */
     private JsonNode resolve(JsonNode response) {
-        return response.has("$ref") ? spec.at(response.get("$ref").asText().substring(1)) : response;
+        return response.has("$ref") ? spec.at(response.get("$ref").asString().substring(1)) : response;
     }
 
     /** Compiles a media type schema; its {@code #/components/...} references resolve against the document's components. */
     private Schema compile(JsonNode schema) {
-        ObjectNode root = schema.deepCopy();
+        ObjectNode root = (ObjectNode) schema.deepCopy();
         root.put("$schema", "https://json-schema.org/draft/2020-12/schema");
         root.set("components", spec.path("components"));
         return schemas.getSchema(root.toString());
