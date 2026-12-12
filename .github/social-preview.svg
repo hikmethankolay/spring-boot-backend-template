@@ -20,5 +20,5 @@
     <rect class="pill" x="840" y="384" width="360" height="64" rx="32"/><text x="872" y="426">Kubernetes-ready</text>
   </g>
   <text x="80" y="550" font-size="28" class="mono" style="fill:#7ee787">$ scripts/setup.sh &amp;&amp; scripts/dev.sh</text>
-  <text x="80" y="596" font-size="24" style="fill:#8b949e">Spring Boot 4.1 · Java 25 · PostgreSQL 18 · Redis 8 · MIT</text>
+  <text x="80" y="596" font-size="24" style="fill:#8b949e">Spring Boot 4.2 · Java 25 · PostgreSQL 19 · Redis 8 · MIT</text>
 </svg>

@@ -19,7 +19,7 @@ public class TestcontainersConfiguration {
 
     // Package-private for MigrationJobIntegrationTest, which must not get them as beans: closing a context stops
     // the containers it got as beans, for every test that comes after.
-    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(DockerImageName.parse("postgres:18-alpine"));
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(DockerImageName.parse("postgres:19-alpine"));
 
     static final GenericContainer<?> REDIS =
             new GenericContainer<>(DockerImageName.parse("redis:8-alpine")).withExposedPorts(6379);
