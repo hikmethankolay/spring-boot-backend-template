@@ -1,6 +1,6 @@
 # Spring Boot Backend Template
 
-<img src=".github/social-preview.png" width="100%" alt="Spring Boot Backend Template: the secure, tested starting point for your next REST API. JWT with refresh rotation, two-factor authentication, GitHub and Google login, Redis rate limiting, signed images, Kubernetes-ready. Spring Boot 4.1, Java 25, PostgreSQL 18, Redis 8, MIT.">
+<img src=".github/social-preview.png" width="100%" alt="Spring Boot Backend Template: the secure, tested starting point for your next REST API. JWT with refresh rotation, two-factor authentication, GitHub and Google login, Redis rate limiting, signed images, Kubernetes-ready. Spring Boot 4.2, Java 25, PostgreSQL 19, Redis 8, MIT.">
 
 [![CI](https://github.com/hikmethankolay/spring-boot-backend-template/actions/workflows/ci.yml/badge.svg)](https://github.com/hikmethankolay/spring-boot-backend-template/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/endpoint?url=https://hikmethankolay.github.io/spring-boot-backend-template/badges/coverage.json)](https://hikmethankolay.github.io/spring-boot-backend-template/coverage/)
@@ -60,8 +60,8 @@ Not sure it fits? See how it
 ### Why the newest versions
 
 A template is copied once and then lives for years, so it starts on the newest releases: every project created from
-it begins with the longest support window ahead instead of a migration. Java 25 is an LTS release; Spring Boot 4.1,
-PostgreSQL 18 and Redis 8 are the current major versions. Dependabot proposes updates weekly.
+it begins with the longest support window ahead instead of a migration. Java 25 is an LTS release; Spring Boot 4.2,
+PostgreSQL 19 and Redis 8 are the current major versions. Dependabot proposes updates weekly.
 
 ### Compatibility
 
