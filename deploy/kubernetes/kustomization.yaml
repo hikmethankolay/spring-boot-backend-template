@@ -20,5 +20,5 @@ images:
   # workflow's pin-and-tag job then commits the digest of the published image and tags that commit. With both, the
   # pods run name:tag@digest, so a moved tag cannot change what runs. migrate-job.yaml is kept on the same image.
   - name: ghcr.io/hikmethankolay/spring-boot-backend-template
-    newTag: "5.2.1"
+    newTag: "5.3.0"
     digest: sha256:ae63b2da1f90eade3645f9518d07892ca6c7e6f48b18b821fe7bd3b9a71d090f
