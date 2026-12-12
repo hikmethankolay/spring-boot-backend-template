@@ -68,9 +68,9 @@ PostgreSQL 19 and Redis 8 are the current major versions. Dependabot proposes up
 | Component | Used and tested | Oldest expected to work | Notes |
 |-----------|-----------------|-------------------------|-------|
 | JDK | 25 | 25 | Enforced by the build (Maven Enforcer) |
-| Maven | 3.10.0 (wrapper) | 3.9 | Use `./mvnw` |
-| Spring Boot | 4.1 | 4.1 | Spring Framework 7, Spring Security 7, Jakarta EE 11 |
-| PostgreSQL | 18 | 15 | Plain SQL migrations; only 18 runs in CI |
+| Maven | 3.10.2 (wrapper) | 3.9 | Use `./mvnw` |
+| Spring Boot | 4.2 | 4.2 | Spring Framework 7, Spring Security 7, Jakarta EE 11 |
+| PostgreSQL | 19 | 15 | Plain SQL migrations; only 19 runs in CI |
 | Redis | 8 | 7 | Plain commands and Lua scripts; only 8 runs in CI |
 | Kubernetes | not run in CI | 1.30 | Stable APIs only; the `preStop` sleep action needs 1.30 |
 

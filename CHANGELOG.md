@@ -6,6 +6,24 @@ releases use [semantic versioning](https://semver.org/). Each release's full lis
 
 ## [Unreleased]
 
+### Security
+
+- The distroless base image has the fixed glibc (CVE-2026-136270, privilege escalation in `AT_SECURE` programs).
+- Docs site: css-what 8.1.0 through an npm override, for three parser advisories (GHSA-4x64-245j-54h4,
+  GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff). They affect the build only; the site ships static files.
+
+### Changed
+
+- Spring Boot 4.2.0 and springdoc 3.2.1, which runs on Jackson 3 like the application; `OpenApiConformance` uses
+  Jackson 3 too. Boot now manages OpenTelemetry 1.68.0, so the 1.67.0 override is gone.
+- PostgreSQL 19 in Docker Compose and in the tests. **Upgrading a local database:** `postgres:19` does not start on a
+  volume created by PostgreSQL 18. Run `scripts/db.sh reset` to start empty, or dump the data with `pg_dump` while
+  still on 18 and restore it afterwards.
+- The image's Java runtime is built from the `eclipse-temurin` image again on both architectures: it now ships
+  Temurin 25.0.5.1, so the separate amd64 download for Java4Shell (CVE-2026-114938) is gone.
+- Error Prone 2.53.0, Spotless 3.12.0 and Maven 3.10.2. Docker Compose: Grafana 13.3.2. Docs site: Astro 7.4.13 and
+  Starlight 0.43.2. GitHub Actions: CodeQL 4.39.5, cosign-installer 4.1.4 and Scorecard 2.6.0.
+
 ## [5.2.1] - 2026-11-19
 
 ### Security
