@@ -31,7 +31,7 @@ RUN jlink --add-modules "$(cat /modules.txt)" --strip-debug --no-man-pages --no-
 
 # --- Runtime stage: distroless (no shell, no package manager), non-root ---
 # java-base has the C library and the few system libraries a JDK needs; the JRE comes from the stage above.
-FROM gcr.io/distroless/java-base-debian13:nonroot@sha256:4b56aef44dee352ec8321ac447db1592909c029183a41be1c41375ca8b936549
+FROM gcr.io/distroless/java-base-debian13:nonroot@sha256:9fee44b53353491f3e2cf4ff8197132f9232ecc41f450026d6f1556ca66434e4
 COPY --from=jre /jre /opt/java
 # A numeric user lets Kubernetes verify runAsNonRoot (see deploy/kubernetes).
 USER 10001:10001
