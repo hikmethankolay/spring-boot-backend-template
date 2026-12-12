@@ -6,7 +6,8 @@
 # Usage: scripts/release.sh <version>      e.g. scripts/release.sh 4.1.0
 #
 # The release commit moves the [Unreleased] notes of CHANGELOG.md under the new version, sets the image tag in
-# deploy/kubernetes and updates the version shown in the guides' examples. Write the notes before running it.
+# deploy/kubernetes and updates the version shown in the guides' examples and the supported version in SECURITY.md.
+# Write the notes before running it.
 source "$(dirname "$0")/lib.sh"
 
 version="${1:-}"
@@ -51,6 +52,11 @@ sed_inplace -E "s/(image: [^:]+:)$escaped@/\1$version@/" deploy/kubernetes/migra
 for guide in docs/src/content/docs/guides/production.md docs/src/content/docs/guides/new-project.md; do
   [[ -f "$guide" ]] && sed_inplace -E -e "s/:$escaped( |$)/:$version\1/g" -e "s/v$escaped(\.\.| |$)/v$version\1/g" "$guide"
 done
+
+# SECURITY.md supports the latest minor line only.
+minor="${version%.*}"
+[[ -f SECURITY.md ]] && sed_inplace -E -e "s/^\\| [0-9]+\\.[0-9]+\\.x \\(latest\\) \\|/| $minor.x (latest) |/" \
+  -e "s/^\\| < [0-9]+\\.[0-9]+ \\|/| < $minor |/" SECURITY.md
 
 require_jdk
 ./mvnw -B -q test -Dtest=KubernetesManifestTest -Dsurefire.failIfNoSpecifiedTests=false

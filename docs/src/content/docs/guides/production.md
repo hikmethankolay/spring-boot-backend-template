@@ -172,7 +172,7 @@ For an existing database migrated by `app` itself, transfer the tables to `app_o
 1. Write the release notes under `[Unreleased]` in `CHANGELOG.md`, then run `scripts/release.sh <version>`
    (`scripts\release.bat` on Windows) on an up-to-date `main`. It moves the notes under the version, sets `newTag` in
    `kustomization.yaml` and the image tag of `migrate-job.yaml`, updates the version in the guides' examples and
-   commits. After asking, it pushes `main` and starts the release workflow on it with the version (with the GitHub
+   in `SECURITY.md`, and commits. After asking, it pushes `main` and starts the release workflow on it with the version (with the GitHub
    CLI, `gh`; otherwise it prints the command, or use *Actions > Release > Run workflow*). It makes no tag.
 2. The workflow tests and publishes the image, then its `pin-and-tag` job commits the image digest to
    `kustomization.yaml` and `migrate-job.yaml` on `main` (`chore(deploy): pin the <version> image digest`), tags
