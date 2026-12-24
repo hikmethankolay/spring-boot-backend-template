@@ -2,6 +2,7 @@ package com.hikmethankolay.template.security;
 
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -66,6 +67,31 @@ class RateLimitIntegrationTest extends IntegrationTest {
 
         // Other clients are not affected.
         mockMvc.perform(get("/api/v1/users/me").with(fromIp(randomIp()))).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void browsersCanReadTheRejectionAndPreflightsAreNotCounted() throws Exception {
+        awayFromTheMinuteBoundary();
+        String ip = randomIp();
+        String origin = "http://localhost:3000";
+        for (int i = 0; i < 5; i++) {
+            mockMvc.perform(options("/api/v1/users/me")
+                            .with(fromIp(ip))
+                            .header(HttpHeaders.ORIGIN, origin)
+                            .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET"))
+                    .andExpect(status().isOk())
+                    .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, origin));
+        }
+        for (int i = 0; i < 3; i++) {
+            mockMvc.perform(get("/api/v1/users/me").with(fromIp(ip)).header(HttpHeaders.ORIGIN, origin))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(header().stringValues(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, origin));
+        }
+
+        // Without this header the page sees a network error instead of the 429.
+        mockMvc.perform(get("/api/v1/users/me").with(fromIp(ip)).header(HttpHeaders.ORIGIN, origin))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, origin));
     }
 
     @Test

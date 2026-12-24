@@ -8,6 +8,9 @@ releases use [semantic versioning](https://semver.org/). Each release's full lis
 
 ### Added
 
+- An example frontend in `examples/frontend/`: sign-up, login with two-factor authentication, password reset, sessions,
+  email preferences and the notes, in plain JavaScript. Start it with
+  `docker compose --profile frontend up -d frontend`.
 - Passkeys: users add them with their password (and a code when two-factor authentication is on) and sign in with a
   fingerprint, face or PIN instead of a password and code. New endpoints under `/api/v1/users/me/passkeys` and
   `/api/v1/auth/login/passkey`, the `passkeys` table (`V24`) and the optional `PASSKEY_RP_ID` (ADR 19).
@@ -19,6 +22,8 @@ releases use [semantic versioning](https://semver.org/). Each release's full lis
 
 ### Fixed
 
+- Browsers on another origin can read a `429` of the rate limit and a `403` of the cookie check: both now carry the
+  CORS headers. Preflight requests no longer count against the limits; they used up the five sign-ups per hour.
 - Slow webhook receivers no longer hold up the email outbox. With virtual threads on, Spring runs every `fixedDelay`
   job on one thread, so a webhook run of several minutes delayed email retries, resent links and broadcasts. The
   outbox and the broadcast check now run at a fixed rate (ADR 18).
@@ -28,8 +33,11 @@ releases use [semantic versioning](https://semver.org/). Each release's full lis
 
 ### Changed
 
+- The Docker image starts in about half the time, with a Java AOT cache recorded while it is built. The jar now runs
+  with `java -jar app.jar` instead of Spring Boot's `JarLauncher`.
 - Spring Boot 4.2.1.
-- CI builds the Docker image once and scans that image with ZAP too.
+- CI builds the Docker image once and scans that image with ZAP too, and tries again when Maven Central
+  refuses a download.
 
 ## [5.3.0] - 2026-12-12
 

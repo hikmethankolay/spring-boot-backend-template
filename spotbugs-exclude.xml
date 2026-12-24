@@ -65,6 +65,14 @@
         <Class name="com.hikmethankolay.template.security.CookieCsrfFilter"/>
     </Match>
     <!--
+      SecurityConfig.earlyCorsFilter compares Origin with the allowed origins only to choose the filter that answers.
+      A client that forges it gets CORS headers, which only browsers act on; no access depends on it.
+    -->
+    <Match>
+        <Bug pattern="SERVLET_HEADER"/>
+        <Class name="com.hikmethankolay.template.security.SecurityConfig"/>
+    </Match>
+    <!--
       The Have I Been Pwned range API is keyed by SHA-1 (k-anonymity lookup); the digest is never stored or used to
       protect anything. Passwords are hashed with Argon2id (SecurityConfig).
     -->
