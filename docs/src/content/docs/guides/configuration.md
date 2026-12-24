@@ -9,7 +9,7 @@ can use the same variable to load another file, e.g. `DOTENV_PATH=staging.env ja
 lists the common variables, and `scripts/setup.sh` creates `.env` from it with generated secrets.
 
 The `app.*` settings are bound to validated records (`AppProperties`, plus `AccessTokenProperties`,
-`WebhookProperties` and `NoteProperties` next to their features), so a missing or invalid value such as a short
+`WebhookProperties`, `FileProperties` and `NoteProperties` next to their features), so a missing or invalid value such as a short
 `JWT_SECRET` or a lifetime of `0s` stops the application at startup with a clear message. The token and session
 lifetimes, `LOGIN_LOCK_DURATION`, `MFA_CHALLENGE_TTL` and the rate limit route windows must be positive, and `JWT_REMEMBER_ME_MAX_SESSION_TTL` must not be shorter than `JWT_REMEMBER_ME_TTL`.
 The `prod` profile also refuses the local defaults marked *prod: must change* below, and logs a warning for each
@@ -50,6 +50,10 @@ protection turned off (see [Production](../production/#the-prod-profile)).
 | `WEBHOOKS_CONNECT_TIMEOUT` / `WEBHOOKS_RESPONSE_TIMEOUT` | `5s` / `10s` | Time to connect to / hear back from a receiver |
 | `WEBHOOKS_MAX_ATTEMPTS` / `WEBHOOKS_DISABLE_AFTER_FAILURES` | `8` / `24` | Attempts per delivery / failed attempts in a row before an endpoint is turned off |
 | `WEBHOOKS_POLL_INTERVAL` / `WEBHOOKS_DELIVERY_RETENTION` | `5s` / `7d` | How often each instance sends due deliveries / how long finished ones stay in the delivery log |
+| `FILES_ENABLED` | `false` | [File uploads](../files/) into S3-compatible storage; `false` refuses the endpoints and never contacts the storage |
+| `FILES_MAX_SIZE` / `FILES_MAX_PER_USER` | `10MB` / `100` | Largest upload / files per user; multiplied, the most one user can store |
+| `S3_ENDPOINT` / `S3_REGION` | *(empty: Amazon S3)* / `us-east-1` | URL of another S3-compatible server / region of the bucket |
+| `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | *(required while files are on)* | An existing private bucket, and a key that may put, get and delete its objects |
 | `OAUTH2_REDIRECT_URI`, `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | `http://localhost:3000/oauth2/callback`, *(none)* | Login with GitHub and Google; a provider is on when both of its values are set ([details](../security/#login-with-github-and-google)); *prod: must change* the redirect URI when a provider is on |
 | `COOKIE_SECURE` | `false` (`true` in prod) | Send the auth cookies over HTTPS only |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:3000` | Comma-separated browser origins (*prod: must change*) |
@@ -92,8 +96,8 @@ match it. A database created before Flyway was introduced fails the migration; s
 `FLYWAY_BASELINE_ON_MIGRATE=true` to baseline it at version 1.
 
 <figure>
-  <img class="dark:sl-hidden" src="../../diagrams/data-model-light.svg" width="720" height="1116" alt="Database tables: account_tokens, recovery_codes, notes, access_tokens, refresh_tokens, social_identities, email_preferences, webhook_endpoints and known_devices point to users through user_id with ON DELETE CASCADE; webhook_deliveries point to webhook_endpoints and are deleted with them; mail_broadcasts keeps its sender as a nullable reference; email_outbox, whose broadcast emails are sent last, and the append-only audit_events have no foreign key to users." />
-  <img class="light:sl-hidden" src="../../diagrams/data-model-dark.svg" width="720" height="1116" alt="Database tables: account_tokens, recovery_codes, notes, access_tokens, refresh_tokens, social_identities, email_preferences, webhook_endpoints and known_devices point to users through user_id with ON DELETE CASCADE; webhook_deliveries point to webhook_endpoints and are deleted with them; mail_broadcasts keeps its sender as a nullable reference; email_outbox, whose broadcast emails are sent last, and the append-only audit_events have no foreign key to users." />
+  <img class="dark:sl-hidden" src="../../diagrams/data-model-light.svg" width="720" height="1116" alt="Database tables: account_tokens, recovery_codes, notes, access_tokens, refresh_tokens, social_identities, email_preferences, webhook_endpoints, stored_files and known_devices point to users through user_id with ON DELETE CASCADE; webhook_deliveries point to webhook_endpoints and are deleted with them; a trigger on stored_files queues removed files in file_deletions; mail_broadcasts keeps its sender as a nullable reference; email_outbox, whose broadcast emails are sent last, and the append-only audit_events have no foreign key to users." />
+  <img class="light:sl-hidden" src="../../diagrams/data-model-dark.svg" width="720" height="1116" alt="Database tables: account_tokens, recovery_codes, notes, access_tokens, refresh_tokens, social_identities, email_preferences, webhook_endpoints, stored_files and known_devices point to users through user_id with ON DELETE CASCADE; webhook_deliveries point to webhook_endpoints and are deleted with them; a trigger on stored_files queues removed files in file_deletions; mail_broadcasts keeps its sender as a nullable reference; email_outbox, whose broadcast emails are sent last, and the append-only audit_events have no foreign key to users." />
 </figure>
 
 Migrations run with the same `statement_timeout` as the application. For a migration that needs longer (a large

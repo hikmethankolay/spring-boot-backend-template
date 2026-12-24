@@ -38,6 +38,7 @@ export default defineConfig({
             'guides/observability',
             'guides/email-templates',
             'guides/webhooks',
+            'guides/files',
             'guides/runbooks',
             'guides/production',
             'guides/testing',

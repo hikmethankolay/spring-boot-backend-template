@@ -29,9 +29,10 @@ def table(d, x, y, w, name, rows, kind="box", note=None):
 
 def data_model():
     d = Diagram("data-model", 720, 1116, "Database tables",
-                "Nine tables belong to a user through user_id and are deleted with it, and webhook deliveries go "
+                "Ten tables belong to a user through user_id and are deleted with it, and webhook deliveries go "
                 "with their endpoint; broadcasts keep their sender as a nullable reference; the email outbox and the "
-                "append-only audit log have no foreign key to users.")
+                "append-only audit log have no foreign key to users, nor has the queue of stored objects to "
+                "remove, which a trigger on stored_files fills.")
     d.zone(14, 790, 692, 286, "NO FOREIGN KEY TO users")
     account = table(d, 14, 40, 190, "account_tokens", [
         ("id", "PK"), ("user_id", "FK"), ("type", "3 PURPOSES"), ("token_hash", "UQ"), ("expires_at", "")])
@@ -42,6 +43,8 @@ def data_model():
     access = table(d, 14, 436, 190, "access_tokens", [
         ("id", "PK"), ("user_id", "FK"), ("name", ""), ("token_hash", "UQ"), ("scope", "READ·WRITE"),
         ("expires_at", ""), ("last_used_at", "")])
+    files = table(d, 14, 622, 190, "stored_files", [
+        ("id", "PK"), ("user_id", "FK"), ("object_key", "UUID · UQ"), ("name, content_type", ""), ("size", "")])
     refresh = table(d, 516, 40, 190, "refresh_tokens", [
         ("id", "PK"), ("user_id", "FK"), ("family_id", "SESSION ID"), ("token_hash", "UQ"), ("used_at", "REUSE"),
         ("session_version", ""), ("session_started_at", "")])
@@ -57,6 +60,8 @@ def data_model():
     d.wire((204, recovery(1)), (216, recovery(1)), (216, 150), (252, 150))
     d.wire((204, notes(1)), (228, notes(1)), (228, 190), (252, 190))
     d.wire((204, access(1)), (240, access(1)), (240, 230), (252, 230))
+    d.wire((204, files(1)), (246, files(1)), (246, 270), (252, 270))
+    d.wire((204, files(2)), (252, files(2)), dashed=True)
     d.wire((516, refresh(1)), (468, refresh(1)))
     d.wire((516, social(1)), (504, social(1)), (504, 150), (468, 150))
     d.wire((516, preferences(0)), (492, preferences(0)), (492, 190), (468, 190))
@@ -76,6 +81,8 @@ def data_model():
     table(d, 252, 448, 216, "mail_broadcasts", [
         ("id", "PK"), ("category, subject, body", ""), ("queued, suppressed", ""),
         ("last_user_id", "RESUME"), ("progress_at", ""), ("created_by", "SET NULL")])
+    table(d, 252, 644, 216, "file_deletions", [
+        ("object_key", "PK"), ("delete_after", "DUE")], note="BY TRIGGER")
     table(d, 516, 622, 190, "webhook_deliveries", [
         ("id", "PK"), ("endpoint_id", "FK"), ("message_id, payload", ""), ("status", "PENDING·SENT·FAILED"),
         ("attempts", ""), ("next_attempt_at", "DUE")])
@@ -90,7 +97,7 @@ def data_model():
                               "only purge_audit_events() removes rows older than 90 days, in batches.",
                               "With no foreign key, the trail outlives a deleted user."]):
         d.text(360, 1008 + 20 * i, line, anchor="middle")
-    d.legend(1100, [("wire", "foreign key, ON DELETE CASCADE"), ("box-focal", "parent of nine tables")])
+    d.legend(1100, [("wire", "foreign key, ON DELETE CASCADE"), ("box-focal", "parent of ten tables")])
     d.save()
 
 

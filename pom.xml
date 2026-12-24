@@ -27,6 +27,7 @@
         <java.version>25</java.version>
         <springdoc.version>3.2.1</springdoc.version>
         <archunit.version>1.5.1</archunit.version>
+        <aws-sdk.version>2.61.7</aws-sdk.version>
         <!-- Argon2PasswordEncoder needs BouncyCastle; Spring Boot does not manage its version. -->
         <bouncycastle.version>1.87</bouncycastle.version>
         <!-- Validates responses against api/openapi.json; uses Jackson 3, like the application. -->
@@ -117,6 +118,31 @@
         <dependency>
             <groupId>org.apache.httpcomponents.client5</groupId>
             <artifactId>httpclient5</artifactId>
+        </dependency>
+        <!-- Uploaded files in S3-compatible storage, over the JDK's HTTP client instead of the Netty and Apache ones. -->
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>s3</artifactId>
+            <version>${aws-sdk.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>netty-nio-client</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>apache-client</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>apache5-client</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>url-connection-client</artifactId>
+            <version>${aws-sdk.version}</version>
         </dependency>
         <dependency>
             <groupId>org.springdoc</groupId>

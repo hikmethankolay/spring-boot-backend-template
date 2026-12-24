@@ -42,6 +42,20 @@ services:
       - "127.0.0.1:${MAIL_PORT:-1025}:1025"
       - "127.0.0.1:8025:8025"
 
+  s3:
+    # S3-compatible storage for file uploads (FILES_ENABLED=true): docker compose --profile files up -d
+    profiles: ["files"]
+    image: chrislusf/seaweedfs:4.59
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-local}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-local-secret}
+      # Created at the first start.
+      S3_BUCKET: ${S3_BUCKET:-files}
+    ports:
+      - "127.0.0.1:8333:8333"
+    volumes:
+      - s3data:/data
+
   app:
     profiles: ["app"]
     build: .
@@ -56,6 +70,7 @@ services:
       REDIS_PORT: 6379
       MAIL_HOST: mailpit
       MAIL_PORT: 1025
+      S3_ENDPOINT: http://s3:8333
     ports:
       # Local only, like the other services: this profile has the API docs on and Secure cookies off.
       - "127.0.0.1:${PORT:-8080}:8080"
@@ -96,3 +111,4 @@ services:
 
 volumes:
   pgdata:
+  s3data:

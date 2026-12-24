@@ -121,6 +121,9 @@ push and type-checks it, but check the generator you choose against your own bui
 | `POST` | `/api/v1/webhooks/{id}/test` | the endpoint's owner | `202` queues a `webhook.test` event |
 | `GET` | `/api/v1/webhooks/{id}/deliveries` | the endpoint's owner | `200` page of deliveries with attempts and last answer |
 | `POST` | `/api/v1/webhooks/{id}/deliveries/{deliveryId}/retry` | the endpoint's owner | `202`; sent again with the same `webhook-id` |
+| `GET` / `POST` | `/api/v1/files` | authenticated (also access tokens) | `200` page of own [files](../files/) / `201` + `Location`, multipart part `file` |
+| `GET` / `DELETE` | `/api/v1/files/{id}` | the file's owner | `200` metadata / `204` |
+| `GET` | `/api/v1/files/{id}/content` | the file's owner | `200` the contents, as an attachment |
 | `GET` / `POST` | `/api/v1/notes` | authenticated (own notes only) | `200` page / `201` + `Location` |
 | `GET` / `PUT` / `DELETE` | `/api/v1/notes/{id}` | the note's owner | `200` + `ETag` / `200` + `ETag` / `204`; `PUT` takes `If-Match` |
 | `GET` / `PUT` | `/api/v1/users/me/email-preferences` | authenticated | `200` optional email categories; `PUT` takes `{"product-updates": false}` |
@@ -198,6 +201,12 @@ media type, ...) use `about:blank`; everything else uses one of these (the list 
 | `urn:problem:webhook-limit-reached` | 409 | The caller already has `app.webhooks.max-endpoints-per-user` endpoints |
 | `urn:problem:webhook-endpoint-disabled` | 409 | A test or retry was sent to an endpoint that is turned off |
 | `urn:problem:webhook-delivery-pending` | 409 | Only sent and failed deliveries can be retried; this one is still queued or being sent |
+| `urn:problem:files-disabled` | 403 | `app.files.enabled` is `false` |
+| `urn:problem:file-not-found` | 404 | The caller has no file with this id |
+| `urn:problem:file-limit-reached` | 409 | The caller already has `app.files.max-per-user` files |
+| `urn:problem:file-too-large` | 413 | The upload is larger than `app.files.max-size` |
+| `urn:problem:file-type-not-allowed` | 415 | The contents are not a PNG, JPEG, GIF or PDF |
+| `urn:problem:file-storage-unavailable` | 503 | The object storage failed or did not answer; retry later |
 | `urn:problem:username-taken` / `email-taken` | 409 | The username or email belongs to another account (`POST /register` never answers `email-taken`) |
 | `urn:problem:password-too-short` | 400 | The new password has fewer than 15 characters (8 with two-factor authentication) |
 | `urn:problem:password-breached` | 400 | The new password is common or appeared in a data breach |
@@ -259,6 +268,7 @@ second note or queuing a second broadcast. This follows the IETF `Idempotency-Ke
   (`/api/v1/users/me/mfa/**`), `POST /api/v1/users/me/access-tokens`, `POST /api/v1/webhooks` and
   `POST /api/v1/webhooks/{id}/secret`: their answers hold secrets, recovery codes or tokens, which are never copied to
   Redis.
+- File uploads (`POST /api/v1/files`) ignore it as well; after a lost answer, list the files before uploading again.
 - A body over 1 MiB is not buffered for the comparison, so such a request runs without the key.
 - The same key with another path or body is refused with `422`; a retry while the first request still runs gets `409`.
 - Only final answers are kept: `2xx`, `3xx` and every `4xx` but `408`, `409` and `429`. A `5xx`, `408 Request

@@ -6,7 +6,7 @@ How the feature packages under `src/main/java/com/hikmethankolay/template/` depe
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/public/diagrams/package-dependencies-dark.svg" width="720" height="640">
-  <img src="docs/public/diagrams/package-dependencies-light.svg" width="720" height="640" alt="auth depends on account, social, mfa and the core of user, security, mail and token, which import each other; account, social and mfa depend on that core; webhook depends on the core and on mfa for its secret cipher; note depends on the core and on webhook; every package uses audit, common and config; only auth imports social.">
+  <img src="docs/public/diagrams/package-dependencies-light.svg" width="720" height="640" alt="auth depends on account, social, mfa and the core of user, security, mail and token, which import each other; account, social and mfa depend on that core; webhook depends on the core and on mfa for its secret cipher; note depends on the core and on webhook; file depends on the core; every package uses audit, common and config; only auth imports social.">
 </picture>
 
 Arrows are `import com.hikmethankolay.template.<package>` statements. Every package imports at least one of `audit`, `common` and `config`, so those imports are not drawn; of the three, only `config` imports a feature package (`user`). The diagram is drawn by `package_dependencies` in [`docs/diagrams/ops.py`](docs/diagrams/ops.py).
@@ -21,6 +21,7 @@ Arrows are `import com.hikmethankolay.template.<package>` statements. Every pack
 | [`auth/`](src/main/java/com/hikmethankolay/template/auth) | Authentication feature: registration, login, token refresh and logout endpoints | `AuthController`, `SessionController`, `AuthService` | owned |
 | [`common/`](src/main/java/com/hikmethankolay/template/common) | Cross-cutting web concerns: the domain exception type and the global RFC 9457 error handler | `ApiException`, `GlobalExceptionHandler`, `IdempotencyFilter` | owned |
 | [`config/`](src/main/java/com/hikmethankolay/template/config) | Application configuration: typed `app.*` properties and the OpenAPI document | `AppProperties`, `OpenApiConfig` | owned |
+| [`file/`](src/main/java/com/hikmethankolay/template/file) | File uploads into S3-compatible storage, streamed through the application; off by default | `FileController`, `FileService`, `FileCleanup` | owned |
 | [`mail/`](src/main/java/com/hikmethankolay/template/mail) | Outgoing email through a transactional outbox, rendered from the templates in `src/main/resources/mail/` | `EmailOutbox.enqueue`, `MailRenderer`, `SecurityMailer` | owned |
 | [`mfa/`](src/main/java/com/hikmethankolay/template/mfa) | Two-factor authentication: TOTP authenticator apps with encrypted secrets and single-use recovery codes | `MfaController`, `MfaService` | owned |
 | [`note/`](src/main/java/com/hikmethankolay/template/note) | Sample feature: notes owned by a user, to copy for a first feature or delete | `NoteController`, `NoteService`, `NoteRepository` | owned |
@@ -60,7 +61,7 @@ Errors from the security chain go through `security/SecurityProblemHandler.java:
 - No field injection, no `System.out`/`System.err`, no `java.util.logging`. Rules `noFieldInjection`, `noStandardStreams`, `noJavaUtilLogging`; the `ArchitectureTest` unit test fails.
 - `@Transactional` goes on service methods only, and `spring.jpa.open-in-view` is `false`. Stated in [ADR 5](docs/src/content/docs/adr/0005-transactions-in-services.md); the repository half is enforced by `controllersDoNotUseRepositories`, the rest by nothing.
 - Every feature package lives below `com.hikmethankolay.template`, where component scanning starts. Stated in the Javadoc of `Application.java`; nothing checks it.
-- Nothing imports `note/`, so deleting the package and its tests removes the feature. Stated in [`guides/new-project.md`](docs/src/content/docs/guides/new-project.md); nothing enforces it.
+- Nothing imports `note/` or `file/`, so deleting either package and its tests removes the feature. Stated in [`guides/new-project.md`](docs/src/content/docs/guides/new-project.md); nothing enforces it.
 - Only `auth` imports `social`. Stated in the package dependency diagram of [`guides/new-project.md`](docs/src/content/docs/guides/new-project.md) (source: `docs/diagrams/ops.py`); nothing enforces it.
 
 ## Design decisions
@@ -83,6 +84,7 @@ Errors from the security chain go through `security/SecurityProblemHandler.java:
 - [ADR 16: Audit log](docs/src/content/docs/adr/0016-audit-log.md)
 - [ADR 17: User suspension](docs/src/content/docs/adr/0017-user-suspension.md)
 - [ADR 18: Scheduled jobs on several instances](docs/src/content/docs/adr/0018-multi-instance-scheduling.md)
+- [ADR 20: File uploads](docs/src/content/docs/adr/0020-file-uploads.md)
 
 ## Common changes
 
@@ -90,7 +92,7 @@ Run `scripts/test.sh` after each one (`scripts/test.sh --unit` skips the Testcon
 
 ### Add a table
 
-1. Add `src/main/resources/db/migration/V24__<description>.sql`, the number after the last migration (`V23__audit_append_only_pinned_owner_lookup.sql`). Never edit a migration that has already been applied.
+1. Add `src/main/resources/db/migration/V26__<description>.sql`, the number after the last migration (`V25__stored_files.sql`). Never edit a migration that has already been applied.
 2. For data about a user, reference `users(id)` with `ON DELETE CASCADE`.
 
 ### Add a feature package

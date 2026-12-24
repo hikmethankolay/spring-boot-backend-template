@@ -6,6 +6,13 @@ releases use [semantic versioning](https://semver.org/). Each release's full lis
 
 ## [Unreleased]
 
+### Added
+
+- File uploads (`/api/v1/files`), off unless `FILES_ENABLED=true`: users upload, list, download and delete their own PNG,
+  JPEG, GIF and PDF files, kept in Amazon S3 or an S3-compatible server. Size and count limits, files deleted with
+  their account, and a SeaweedFS container for development (`docker compose --profile files up -d`) and tests. Adds
+  migration `V25` and the AWS SDK for Java ([ADR 20](docs/src/content/docs/adr/0020-file-uploads.md)).
+
 ### Security
 
 - Docs site: domutils 4.1, semver 7.8.6 and postcss-selector-parser 7.2 for eight parser advisories. They affect the
@@ -18,7 +25,7 @@ releases use [semantic versioning](https://semver.org/). Each release's full lis
   outbox and the broadcast check now run at a fixed rate (ADR 18).
 - The Kubernetes pod is no longer killed for its memory use under load: the limit is 1 GiB (was 768 MiB) and the heap
   takes 60% of it (was 75%).
-- The guides name `V24` as the first free migration.
+- The guides name the first free migration.
 
 ### Changed
 

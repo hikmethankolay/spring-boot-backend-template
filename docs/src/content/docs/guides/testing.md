@@ -17,7 +17,8 @@ Tests named `*IntegrationTest` run in `./mvnw verify` through Failsafe. Run one 
 `scripts/test.sh --unit -Dtest=UserServiceTest` or `scripts/test.sh -Dit.test=UserIntegrationTest`.
 
 Integration tests extend `IntegrationTest`, which starts the full application against one throwaway
-`postgres:19-alpine` and one `redis:8-alpine` container (Testcontainers), shared by all test classes. Outgoing mail goes through
+`postgres:19-alpine`, one `redis:8-alpine` and one `chrislusf/seaweedfs` (S3) container (Testcontainers), shared by
+all test classes. Outgoing mail goes through
 the email outbox and is captured in memory (`TestMailConfiguration`), so tests can follow the verification and reset
 links from the emails. `CapturingMailSender.latest(to, subject)` returns the text part of HTML emails too, and
 `html(message)` and `mime(message)` return the HTML part and the MIME message for headers, e.g.

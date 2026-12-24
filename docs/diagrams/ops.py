@@ -8,7 +8,7 @@ def kubernetes():
                 "In namespace backend, ingress-nginx reaches the app pods through Service app and Prometheus scrapes "
                 "their management port; secrets are mounted as files; a migrate Job runs Flyway as the schema owner "
                 "under its own NetworkPolicy, which allows only DNS and PostgreSQL; the app's NetworkPolicy lets its "
-                "pods reach only DNS, PostgreSQL, Redis, SMTP and HTTPS for social login and webhooks.")
+                "pods reach only DNS, PostgreSQL, Redis, SMTP and HTTPS for social login, webhooks and S3.")
     d.zone(24, 116, 672, 272, "NAMESPACE BACKEND")
     d.zone(24, 420, 672, 104, "NETWORKPOLICY EGRESS")
     d.wire((170, 84), (170, 156))
@@ -35,7 +35,7 @@ def kubernetes():
     d.node(470, 264, 200, 96, "migrate", ["Flyway as app_owner", "app-migrator-secrets", "egress DNS, :5432 only"],
            tag="JOB")
     d.node(115, 456, 170, 60, "Redis", ":6379", kind="box-ext")
-    d.node(305, 456, 170, 60, "SMTP and HTTPS", [":587, :465", ":443 social, webhooks"], kind="box-ext")
+    d.node(305, 456, 170, 60, "SMTP and HTTPS", [":587, :465", ":443 login, hooks, S3"], kind="box-ext")
     d.node(500, 456, 170, 60, "PostgreSQL", ":5432", kind="box-ext")
     d.legend(564, [("box-ext", "outside the namespace"), ("box-focal", "serves the API"),
                    ("dash", "scrape or volume mount")])
@@ -84,7 +84,7 @@ def package_dependencies():
     d = Diagram("package-dependencies", 720, 640, "Package dependencies",
                 "auth depends on account, social, mfa and the core of user, security, mail and token, which import "
                 "each other; account, social and mfa depend on that core; webhook depends on the core and on mfa for "
-                "its secret cipher; note depends on the core and on webhook; every package uses audit, common and "
+                "its secret cipher; note depends on the core and on webhook; file depends on the core; every package uses audit, common and "
                 "config; only auth imports social.")
     d.wire((194, 140), (229, 140), (229, 68), (264, 68))
     d.wire((194, 164), (264, 164), accent=True)
@@ -97,12 +97,14 @@ def package_dependencies():
     d.wire((440, 356), (568, 356), (568, 288))
     d.wire((194, 444), (300, 444), (300, 384))
     d.wire((194, 460), (648, 460), (648, 288))
+    d.wire((608, 384), (608, 288))
     d.node(24, 120, 170, 120, "auth", ["login · tokens", "sessions"], kind="box-focal")
     d.node(24, 416, 170, 56, "note", "the sample feature")
     d.node(264, 40, 176, 56, "account", "verify email · reset")
     d.node(264, 136, 176, 56, "social", "GitHub and Google")
     d.node(264, 232, 176, 56, "mfa", "authenticator codes")
     d.node(264, 328, 176, 56, "webhook", "signed deliveries")
+    d.node(472, 384, 150, 56, "file", "uploads to S3")
     d.node(488, 40, 208, 248, "core",
            ["user: users, roles", "security: JWT", "mail: outbox, alerts", "token: personal tokens", "",
             "they import each other"])

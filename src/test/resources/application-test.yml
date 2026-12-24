@@ -25,6 +25,16 @@ app:
     # Small, so the retry and turn-off tests reach the limits in a few steps.
     max-attempts: 3
     disable-after-failures: 5
+  files:
+    enabled: true
+    # Replaced by IntegrationTest with the container's; empty would mean Amazon S3.
+    endpoint: http://127.0.0.1:1
+    # Small, so the tests reach the limits.
+    max-size: 100KB
+    max-per-user: 3
+    bucket: files
+    access-key: test
+    secret-key: test-secret
   mail:
     # Tests call EmailOutbox.sendDue() themselves; a background retry would race with them.
     outbox-poll-interval: 1h

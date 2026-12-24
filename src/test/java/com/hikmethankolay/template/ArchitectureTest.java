@@ -81,6 +81,7 @@ class ArchitectureTest {
             .resideInAnyPackage(
                     ROOT + ".account..",
                     ROOT + ".auth..",
+                    ROOT + ".file..",
                     ROOT + ".mail..",
                     ROOT + ".mfa..",
                     ROOT + ".note..",

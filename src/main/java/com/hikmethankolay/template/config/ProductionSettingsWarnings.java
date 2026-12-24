@@ -39,6 +39,7 @@ class ProductionSettingsWarnings {
      * @param flyway           {@code spring.flyway.enabled}
      * @param webhooksPrivate  {@code app.webhooks.allow-private-addresses}
      * @param webhooksHttps    {@code app.webhooks.require-https}
+     * @param filesEndpoint    {@code app.files.endpoint}
      */
     ProductionSettingsWarnings(
             AppProperties properties,
@@ -51,7 +52,11 @@ class ProductionSettingsWarnings {
             @Value("${spring.mail.properties[mail.smtp.starttls.required]:false}") boolean startTlsRequired,
             @Value("${spring.flyway.enabled:true}") boolean flyway,
             @Value("${app.webhooks.allow-private-addresses:false}") boolean webhooksPrivate,
-            @Value("${app.webhooks.require-https:true}") boolean webhooksHttps) {
+            @Value("${app.webhooks.require-https:true}") boolean webhooksHttps,
+            @Value("${app.files.endpoint:}") String filesEndpoint) {
+        if (filesEndpoint.startsWith("http://")) {
+            log.warn("Production setting: S3_ENDPOINT uses http: uploaded files cross the network in plain text");
+        }
         webhookWarnings(webhooksPrivate, webhooksHttps).forEach(warning -> log.warn("Production setting: {}", warning));
         // shortcut: reads the host/password/ssl properties only; a spring.data.redis.url, Sentinel or Cluster setup is
         // judged by them too. Read DataRedisConnectionDetails if those become common.

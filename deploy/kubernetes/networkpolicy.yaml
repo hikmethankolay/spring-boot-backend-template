@@ -48,8 +48,8 @@ spec:
     - ports:
         - port: 587
         - port: 465
-    # HTTPS: GitHub and Google for social login, and webhook deliveries (endpoint URLs are restricted to port 443, so
-    # this rule covers them all). A NetworkPolicy cannot name hosts; restrict this further with an egress gateway or a
+    # HTTPS: GitHub and Google for social login, S3 for file uploads, and webhook deliveries (endpoint URLs are
+    # restricted to port 443, so this rule covers them all). Add the port of an S3 server that uses another one. A NetworkPolicy cannot name hosts; restrict this further with an egress gateway or a
     # CNI that supports FQDN policies if you need to.
     - ports:
         - port: 443

@@ -138,7 +138,13 @@ public enum AuditEvent {
     WEBHOOK_SECRET_ROTATED("webhook.secret_rotated", Level.INFO),
 
     /** The application turned a webhook endpoint off: 410 Gone or repeated failures (details: endpointId, reason). */
-    WEBHOOK_DISABLED("webhook.disabled", Level.WARN);
+    WEBHOOK_DISABLED("webhook.disabled", Level.WARN),
+
+    /** A user uploaded a file (details: fileId, contentType, size). */
+    FILE_UPLOADED("file.uploaded", Level.INFO),
+
+    /** A user deleted one of their files (details: fileId). */
+    FILE_DELETED("file.deleted", Level.INFO);
 
     private final String action;
 

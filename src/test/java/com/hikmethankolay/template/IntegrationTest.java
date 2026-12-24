@@ -13,9 +13,12 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
@@ -30,6 +33,13 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @Import({TestcontainersConfiguration.class, TestMailConfiguration.class, OpenApiConformance.Configuration.class})
 @Testcontainers
 public abstract class IntegrationTest {
+
+    @DynamicPropertySource
+    static void s3Properties(DynamicPropertyRegistry registry) {
+        GenericContainer<?> s3 = TestcontainersConfiguration.S3;
+        s3.start();
+        registry.add("app.files.endpoint", () -> "http://" + s3.getHost() + ":" + s3.getMappedPort(8333));
+    }
 
     protected static final String PASSWORD = "Secret#123-passphrase";
     protected static final String ADMIN_USERNAME = "admin";
