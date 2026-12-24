@@ -6,6 +6,26 @@ description: The pages your frontend needs, cookie or Bearer tokens, the login s
 The API has no pages of its own. Emails and the GitHub/Google redirect point to your frontend, which calls the API.
 This page lists what the frontend has to do; [Security](../security/) explains why each piece works the way it does.
 
+## Example frontend
+
+`examples/frontend/` is a small working frontend in plain JavaScript, without dependencies or a build step. It covers
+sign-up, login with the two-factor step, password reset, sessions, email preferences and the notes, and handles every
+link the emails contain. With the API running (`scripts/dev.sh`), start it and open http://localhost:3000:
+
+```bash
+docker compose --profile frontend up -d frontend
+```
+
+Stop it with `docker compose --profile frontend stop frontend`.
+
+Sign-up is limited to a few requests per hour and address. While you try it out repeatedly, set
+`RATE_LIMIT_ENABLED=false` in `.env` and restart the API.
+
+Read `api.js` first: it has the cookies, the refresh and the errors described below. `app.js` holds the pages. The
+example expects the API on `http://localhost:8080`; for another address, change `API` in `api.js` and `connect-src` in
+`nginx.conf`. It is a reference to copy from, not a production frontend. If you don't need it, delete
+`examples/frontend/`, the `frontend` service in `compose.yaml` and the *Test the example frontend* step in `ci.yml`.
+
 ## Settings
 
 | Variable | Locally | In production |

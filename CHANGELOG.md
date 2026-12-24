@@ -6,6 +6,12 @@ releases use [semantic versioning](https://semver.org/). Each release's full lis
 
 ## [Unreleased]
 
+### Added
+
+- An example frontend in `examples/frontend/`: sign-up, login with two-factor authentication, password reset, sessions,
+  email preferences and the notes, in plain JavaScript. Start it with
+  `docker compose --profile frontend up -d frontend`.
+
 ### Security
 
 - Docs site: domutils 4.1, semver 7.8.6 and postcss-selector-parser 7.2 for eight parser advisories. They affect the
