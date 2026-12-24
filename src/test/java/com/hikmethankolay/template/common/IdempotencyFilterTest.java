@@ -102,6 +102,7 @@ class IdempotencyFilterTest {
         assertThat(IdempotencyFilter.covers("/api/v1/webhooks/12/secret")).isFalse();
         assertThat(IdempotencyFilter.covers("/api/v1/webhooks/{id}/secret")).isFalse();
         assertThat(IdempotencyFilter.covers("/api/v1/webhooks/12/test")).isTrue();
+        assertThat(IdempotencyFilter.covers("/api/v1/files")).isFalse();
         assertThat(IdempotencyFilter.covers("/api/v1/notes")).isTrue();
     }
 

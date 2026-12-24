@@ -18,7 +18,7 @@ description: Turn the template into your own project.
    guides, and the documentation site's address. If `origin` is missing or still the template, it stops before
    changing anything; pass your repository with `--repo owner/name`. It refuses to run twice.
 3. Add your tables as new Flyway migrations in `src/main/resources/db/migration`, numbered after the last one
-   (`V25__create_orders.sql` after the template's `V24`, ...). Never edit a migration that has already been applied.
+   (`V26__create_orders.sql` after the template's `V25`, ...). Never edit a migration that has already been applied.
 4. Add each feature as its own package next to `user/`, with its own controller, service, repository and `dto/`.
    The sample `note/` package shows all of it; see [Your first feature](../first-feature/), which also says how to
    delete it.
@@ -50,13 +50,14 @@ description: Turn the template into your own project.
 
 ## Removing two-factor authentication or social login
 
-`note/` is self-contained: delete the package and its tests. Keep `account/`: `auth/` calls it for sign-up. Two-factor authentication (`mfa/`) and
+`note/` and `file/` are self-contained: delete the package and its tests (for `file/`, also the AWS SDK in `pom.xml` and the
+`S3` container in `TestcontainersConfiguration` and `IntegrationTest`). Keep `account/`: `auth/` calls it for sign-up. Two-factor authentication (`mfa/`) and
 login with GitHub and Google (`social/`) are also called from `auth/`, and `webhook/` uses the cipher in `mfa/`, so
 they take a few more steps. Either can be removed on its own. Both change the API, so clients and `scripts/client.sh` output must follow.
 
 <figure>
-  <img class="dark:sl-hidden" src="../../diagrams/package-dependencies-light.svg" width="720" height="640" alt="auth depends on account, social, passkey, mfa and the core of user, security, mail and token, which import each other; account, social, passkey and mfa depend on that core; passkey depends on mfa to confirm its owner; webhook depends on the core and on mfa for its secret cipher; note depends on the core and on webhook; every package uses audit, common and config; only auth imports social and passkey." />
-  <img class="light:sl-hidden" src="../../diagrams/package-dependencies-dark.svg" width="720" height="640" alt="auth depends on account, social, passkey, mfa and the core of user, security, mail and token, which import each other; account, social, passkey and mfa depend on that core; passkey depends on mfa to confirm its owner; webhook depends on the core and on mfa for its secret cipher; note depends on the core and on webhook; every package uses audit, common and config; only auth imports social and passkey." />
+  <img class="dark:sl-hidden" src="../../diagrams/package-dependencies-light.svg" width="720" height="640" alt="auth depends on account, social, passkey, mfa and the core of user, security, mail and token, which import each other; account, social, passkey and mfa depend on that core; passkey depends on mfa to confirm its owner; webhook depends on the core and on mfa for its secret cipher; note depends on the core and on webhook; file depends on the core; every package uses audit, common and config; only auth imports social and passkey." />
+  <img class="light:sl-hidden" src="../../diagrams/package-dependencies-dark.svg" width="720" height="640" alt="auth depends on account, social, passkey, mfa and the core of user, security, mail and token, which import each other; account, social, passkey and mfa depend on that core; passkey depends on mfa to confirm its owner; webhook depends on the core and on mfa for its secret cipher; note depends on the core and on webhook; file depends on the core; every package uses audit, common and config; only auth imports social and passkey." />
 </figure>
 
 Leave `V7__two_factor_and_social_login.sql` as it is; it has run in every existing database. Drop the tables in a new
@@ -169,7 +170,7 @@ first entry of its changelog) in your own README.
 
 - a controller uses a repository or a JPA entity directly
 - anything depends on a controller
-- a class in `audit` or `common` depends on a feature package (`account`, `auth`, `mail`, `mfa`, `note`, `security`,
+- a class in `audit` or `common` depends on a feature package (`account`, `auth`, `file`, `mail`, `mfa`, `note`, `security`,
   `social`, `token`, `user`, `webhook`): every feature uses them, so they must not use a feature back
 - a class uses field injection, `System.out` or `java.util.logging`
 
@@ -188,6 +189,7 @@ src/main/java/com/hikmethankolay/template/
 ├── user/        User entity, service, controllers, suspension, security activity, account deletion, data export,
 │                admin bootstrap
 ├── note/        sample feature: notes owned by a user (copy it, then delete it)
+├── file/        file uploads into S3-compatible storage (off by default)
 ├── webhook/     outbound webhooks: endpoints, signed deliveries through an outbox, retries
 ├── security/    filter chains, headers, JWT, token revocation, login lockout, rate limiting
 ├── audit/       AuditLog and AuditEvent: the security audit trail, and SecurityEvents to read it back

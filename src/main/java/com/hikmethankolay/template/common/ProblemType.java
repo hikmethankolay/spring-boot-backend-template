@@ -99,6 +99,24 @@ public enum ProblemType {
     /** The caller already has {@code app.notes.max-per-user} notes. */
     NOTE_LIMIT_REACHED("note-limit-reached", "Delete a note before creating another"),
 
+    /** The caller has no file with the requested id; other users' files look the same as missing ones. */
+    FILE_NOT_FOUND("file-not-found", "The caller has no file with this id"),
+
+    /** The caller already has the most files allowed. */
+    FILE_LIMIT_REACHED("file-limit-reached", "Delete a file before uploading another"),
+
+    /** The upload is larger than {@code app.files.max-size}. */
+    FILE_TOO_LARGE("file-too-large", "The uploaded file is too large"),
+
+    /** The contents of the upload are not of an accepted type. */
+    FILE_TYPE_NOT_ALLOWED("file-type-not-allowed", "The uploaded file is not of an accepted type"),
+
+    /** The object storage did not answer or refused the request. */
+    FILE_STORAGE_UNAVAILABLE("file-storage-unavailable", "The file storage is not available; retry later"),
+
+    /** {@code app.files.enabled} is {@code false}. */
+    FILES_DISABLED("files-disabled", "File uploads are turned off on this server"),
+
     /** The caller has no session with the requested id; other users' sessions look the same as missing ones. */
     SESSION_NOT_FOUND("session-not-found", "The caller has no session with this id"),
 

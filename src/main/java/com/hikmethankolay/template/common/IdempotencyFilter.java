@@ -60,7 +60,7 @@ import org.springframework.web.util.pattern.PathPatternParser;
  *       {@code 429}, which say "try again" rather than answer the request ({@link #keeps(int)}).</li>
  *   <li>Anonymous requests (login, sign-up) are not covered: a replayed login would give its tokens to anyone who
  *       knows the key. Nor are the {@link #UNCOVERED_PATHS}, whose responses hold secrets (two-factor secrets,
- *       access tokens, webhook signing secrets) that must not be copied to Redis.</li>
+ *       access tokens, webhook signing secrets) that must not be copied to Redis, and file uploads.</li>
  *   <li>A body larger than {@value #MAX_BODY_BYTES} bytes is not buffered for the fingerprint: such a request runs
  *       without the key.</li>
  *   <li>Without Redis the header is ignored and requests run as usual (ADR 2).</li>
@@ -116,13 +116,15 @@ public class IdempotencyFilter extends OncePerRequestFilter {
 
     /**
      * Signed-in POST paths not covered because their responses hold secrets: two-factor secrets and recovery codes,
-     * new personal access tokens, and webhook signing secrets.
+     * new personal access tokens, and webhook signing secrets. File uploads are not covered either: Tomcat parses
+     * multipart bodies itself and would find the buffered one empty.
      */
     public static final List<String> UNCOVERED_PATHS = List.of(
             "/api/v1/users/me/mfa/**",
             "/api/v1/users/me/access-tokens",
             "/api/v1/webhooks",
-            "/api/v1/webhooks/*/secret");
+            "/api/v1/webhooks/*/secret",
+            "/api/v1/files");
 
     private static final List<PathPattern> UNCOVERED = UNCOVERED_PATHS.stream()
             .map(PathPatternParser.defaultInstance::parse)

@@ -31,6 +31,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 /**
@@ -197,6 +198,22 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ex.getCrossParameterValidationResults()
                 .forEach(error -> errors.add(new FieldViolation("", error.getDefaultMessage())));
         return validationFailed(ex, ex.getBody(), errors, headers, status, request);
+    }
+
+    /**
+     * Gives uploads over the multipart limit ({@code app.files.max-size}) a problem type of their own.
+     *
+     * @param ex      the refused upload
+     * @param headers headers prepared by the base class
+     * @param status  the response status (413)
+     * @param request the current request
+     * @return a 413 problem
+     */
+    @Override
+    protected ResponseEntity<Object> handleMaxUploadSizeExceededException(
+            MaxUploadSizeExceededException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        ProblemDetail problem = ProblemType.FILE_TOO_LARGE.problem(status, "The uploaded file is too large.");
+        return handleExceptionInternal(ex, problem, headers, status, request);
     }
 
     private ResponseEntity<Object> validationFailed(

@@ -13,7 +13,7 @@ def architecture():
     d = Diagram("architecture", 720, 580, "Spring Boot Backend Template architecture",
                 "Clients call the Spring Boot app through its security filters, with a JWT or a personal access "
                 "token; controllers hand requests to services, which use PostgreSQL and Redis, send email over "
-                "SMTP and call GitHub or Google and webhook receivers over HTTPS; Prometheus scrapes the app.")
+                "SMTP and call GitHub or Google, webhook receivers and S3 file storage over HTTPS; Prometheus scrapes the app.")
     d.zone(24, 128, 672, 256, "SPRING BOOT APP")
     d.wire((190, 96), (190, 168), accent=True)
     d.label(200, 116, "HTTPS", anchor="start")
@@ -30,11 +30,11 @@ def architecture():
            kind="box-focal")
     d.node(400, 168, 272, 80, "REST controllers", ["/api/v1 · /actuator", "/.well-known/jwks.json"], tag="WEB")
     d.node(48, 288, 624, 72, "Services and transactions",
-           ["auth · account · mfa · passkey · social · user · token", "note · webhook · audit · mail outbox"], tag="DOMAIN")
+           ["auth · account · mfa · passkey · social · user · token", "note · file · webhook · audit · mail outbox"], tag="DOMAIN")
     d.node(24, 424, 156, 96, "PostgreSQL 19", ["Flyway schema", "access tokens"], tag="STORE")
     d.node(196, 424, 156, 96, "Redis 8", ["limits · revocation", "MFA · idempotency", "cache"], tag="STORE")
     d.node(368, 424, 156, 96, "SMTP server", ["via the outbox", "Mailpit in dev"], tag="EXTERNAL", kind="box-ext")
-    d.node(540, 424, 156, 96, "Outbound HTTPS", ["GitHub/Google OAuth", "webhook receivers", "optional"],
+    d.node(540, 424, 156, 96, "Outbound HTTPS", ["GitHub/Google OAuth", "webhooks · S3 files", "optional"],
            tag="EXTERNAL", kind="box-ext")
     d.legend(564, [("box", "runs with the app"), ("box-ext", "external or optional"), ("box-focal", "entry point"),
                    ("dash", "asynchronous")])

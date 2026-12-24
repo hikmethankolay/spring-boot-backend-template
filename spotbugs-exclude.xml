@@ -128,8 +128,8 @@
         <Class name="com.hikmethankolay.template.security.SecurityConfig"/>
     </Match>
     <!--
-      These log calls contain no user input: exception messages from Redis or SMTP, ids of verified tokens
-      and users, template email subjects, a database constraint name and the configured admin name, plus
+      These log calls contain no user input: exception messages from Redis, SMTP or the object storage, ids of verified
+      tokens, users and stored objects, template email subjects, a database constraint name and the configured admin name, plus
       login provider errors with their line breaks removed. User input reaches the logs only through
       AuditLog, which strips line breaks (and ECS JSON logs escape them).
     -->
@@ -142,6 +142,8 @@
             <Class name="com.hikmethankolay.template.social.SocialProfileClient"/>
             <Class name="com.hikmethankolay.template.common.GlobalExceptionHandler"/>
             <Class name="com.hikmethankolay.template.common.IdempotencyFilter"/>
+            <Class name="com.hikmethankolay.template.file.FileCleanup"/>
+            <Class name="com.hikmethankolay.template.file.FileStorage"/>
             <Class name="com.hikmethankolay.template.mail.EmailOutbox"/>
             <Class name="com.hikmethankolay.template.mail.BroadcastService"/>
             <Class name="com.hikmethankolay.template.security.LoginAttemptService"/>

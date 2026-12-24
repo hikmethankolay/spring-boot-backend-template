@@ -45,6 +45,7 @@ If it fails while a retry is checked against a taken key, the retry gets `409` a
 - A request that runs longer than the one-minute claim and is retried after it runs a second time; none of the
   template's endpoints come close. Lengthen `IN_PROGRESS_TTL` for a slow endpoint.
 - The 24-hour TTL, the 1 MiB limit and the covered paths are constants, not properties. A new `POST` whose response
-  holds a secret must be added to `UNCOVERED_PATHS`.
+  holds a secret must be added to `UNCOVERED_PATHS`. File uploads are listed too, because Tomcat reads multipart bodies
+  itself and would find the buffered one empty.
 - Kept responses are Redis memory: up to 1 MiB per key for a day. See
   [Retrying POST requests](../../guides/api/#retrying-post-requests).

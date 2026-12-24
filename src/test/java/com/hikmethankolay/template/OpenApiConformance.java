@@ -112,6 +112,9 @@ final class OpenApiConformance implements ResultMatcher {
         if (mediaType == null) {
             fail(where + ": content type " + actual + " not documented; documented: " + content.properties());
         }
+        if (!MediaType.parseMediaType(mediaType).getSubtype().endsWith("json")) {
+            return; // A file download: any bytes match its schema.
+        }
         JsonNode schema = content.path(mediaType).path("schema");
         var errors = compiled.computeIfAbsent(where + " " + mediaType, key -> compile(schema))
                 .validate(new String(response.getContentAsByteArray(), StandardCharsets.UTF_8), InputFormat.JSON);

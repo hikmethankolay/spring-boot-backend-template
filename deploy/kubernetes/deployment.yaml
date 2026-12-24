@@ -98,13 +98,14 @@ spec:
         # DB_USERNAME, DB_PASSWORD, REDIS_PASSWORD, JWT_SECRET, MFA_ENCRYPTION_KEY, WEBHOOK_ENCRYPTION_KEY,
         # SPRING_MAIL_USERNAME,
         # SPRING_MAIL_PASSWORD, and optionally ADMIN_USERNAME/ADMIN_EMAIL/ADMIN_PASSWORD and the
-        # GITHUB_/GOOGLE_CLIENT_ID and _CLIENT_SECRET of social login.
+        # GITHUB_/GOOGLE_CLIENT_ID and _CLIENT_SECRET of social login, and S3_ACCESS_KEY/S3_SECRET_KEY of file uploads.
         - name: secrets
           secret:
             secretName: app-secrets
             # Readable by the app's group (fsGroup) only.
             defaultMode: 0440
-        # Tomcat and the JVM need a writable /tmp; the rest of the filesystem is read-only.
+        # Tomcat and the JVM need a writable /tmp; the rest of the filesystem is read-only. Uploads wait there until
+        # they are stored: 256 MiB holds about 25 of the largest (FILES_MAX_SIZE, 10 MB) at once.
         - name: tmp
           emptyDir:
             sizeLimit: 256Mi

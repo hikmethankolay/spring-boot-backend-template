@@ -265,6 +265,19 @@ app:
     poll-interval: ${WEBHOOKS_POLL_INTERVAL:5s}
     # How long sent and failed deliveries stay in the delivery log.
     delivery-retention: ${WEBHOOKS_DELIVERY_RETENTION:7d}
+  files:
+    # File uploads into S3-compatible object storage. false refuses the endpoints and never contacts the storage.
+    enabled: ${FILES_ENABLED:false}
+    # Largest file accepted (also the multipart limit), and how many files a user may have.
+    max-size: ${FILES_MAX_SIZE:10MB}
+    max-per-user: ${FILES_MAX_PER_USER:100}
+    # Empty for Amazon S3; the URL of any other S3-compatible server.
+    endpoint: ${S3_ENDPOINT:}
+    region: ${S3_REGION:us-east-1}
+    # An existing, private bucket, and a key that may put, get and delete its objects. Required while enabled.
+    bucket: ${S3_BUCKET:}
+    access-key: ${S3_ACCESS_KEY:}
+    secret-key: ${S3_SECRET_KEY:}
   audit:
     # How long the audit_events table keeps events (at least 90 days, which the database enforces).
     retention: ${AUDIT_RETENTION:365d}

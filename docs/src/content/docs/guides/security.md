@@ -555,6 +555,14 @@ rebinding). Redirects are never followed and response bodies never read. Signing
 `WEBHOOK_ENCRYPTION_KEY`, application-wide events (`user.*`) need `WEBHOOKS_ADMIN_EVENTS_MIN_ROLE`, and a suspended
 owner's endpoints receive nothing. See [the SSRF guard](../webhooks/#how-it-is-sent-and-the-ssrf-guard).
 
+## File uploads
+
+Uploads are off by default. When on, the file's type is recognized from its first bytes (PNG, JPEG, GIF or PDF), never
+taken from the client; size and count are limited; names lose paths and control characters; objects are stored under
+random keys. Downloads go through the API, which checks the owner, and are always an `application/octet-stream`
+attachment with `nosniff`, so an uploaded file never renders on the API's origin. Files are **not scanned for
+malware**. See [File uploads](../files/).
+
 ## Audit log
 
 Security events are written to the `audit` logger and counted in the `security_audit_events_total` metric:
@@ -571,6 +579,7 @@ Security events are written to the `audit` logger and counted in the `security_a
 | `user.account_deleted`, `user.data_exported` | Personal data requests |
 | `auth.access_token_created`, `auth.access_token_revoked`, `auth.access_tokens_revoked` | Personal access tokens created, revoked, or all deleted when the sessions end |
 | `webhook.created`, `webhook.updated`, `webhook.deleted`, `webhook.secret_rotated`, `webhook.disabled` | Webhook endpoints |
+| `file.uploaded`, `file.deleted` | [File uploads](../files/) |
 | `user.email_preferences_changed`, `mail.broadcast_sent` | Email preferences and owner broadcasts |
 | `admin.user_updated`, `admin.role_changed`, `admin.user_deleted`, `admin.user_suspended`, `admin.user_unsuspended` | Administrator actions |
 | `admin.owner_bootstrapped` | The owner account was created at startup from `ADMIN_USERNAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` |

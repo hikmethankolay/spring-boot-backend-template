@@ -305,6 +305,8 @@ send from a separate subdomain so the reputation of broadcasts cannot hurt passw
       key before the old one (see the Security guide).
 - [ ] Generate another random `WEBHOOK_ENCRYPTION_KEY` (not the same as `MFA_ENCRYPTION_KEY`) and keep it like that
       one; losing it turns every webhook endpoint off until its owner rotates the secret. Rotate it the same way.
+- [ ] With `FILES_ENABLED=true`: block public access to the bucket, limit its key to it, and back it up together with the
+      database (see [File uploads](../files/#production)).
 - [ ] Back up PostgreSQL (point-in-time recovery) and test a restore (see the
       [restore drill](../runbooks/#restore-drill)).
 - [ ] Deploy only signed images: pin the digest, and install the Sigstore policy-controller with
