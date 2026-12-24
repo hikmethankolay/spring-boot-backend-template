@@ -24,6 +24,8 @@ releases use [semantic versioning](https://semver.org/). Each release's full lis
 
 ### Changed
 
+- The Docker image starts in about half the time, with a Java AOT cache recorded while it is built. The jar now runs
+  with `java -jar app.jar` instead of Spring Boot's `JarLauncher`.
 - Spring Boot 4.2.1.
 - CI builds the Docker image once and scans that image with ZAP too, and tries again when Maven Central
   refuses a download.
