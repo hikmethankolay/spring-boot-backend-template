@@ -129,6 +129,8 @@
         <Bug pattern="CRLF_INJECTION_LOGS"/>
         <Or>
             <Class name="com.hikmethankolay.template.auth.MfaChallengeService"/>
+            <Class name="com.hikmethankolay.template.passkey.PasskeyChallenges"/>
+            <Class name="com.hikmethankolay.template.passkey.PasskeyService$InvalidPasskeyException"/>
             <Class name="com.hikmethankolay.template.social.SocialProfileClient"/>
             <Class name="com.hikmethankolay.template.common.GlobalExceptionHandler"/>
             <Class name="com.hikmethankolay.template.common.IdempotencyFilter"/>

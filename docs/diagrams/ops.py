@@ -82,10 +82,10 @@ def release_pipeline():
 
 def package_dependencies():
     d = Diagram("package-dependencies", 720, 640, "Package dependencies",
-                "auth depends on account, social, mfa and the core of user, security, mail and token, which import "
-                "each other; account, social and mfa depend on that core; webhook depends on the core and on mfa for "
+                "auth depends on account, social, passkey, mfa and the core of user, security, mail and token, which import "
+                "each other; account, social, passkey and mfa depend on that core; passkey depends on mfa to confirm its owner; webhook depends on the core and on mfa for "
                 "its secret cipher; note depends on the core and on webhook; every package uses audit, common and "
-                "config; only auth imports social.")
+                "config; only auth imports social and passkey.")
     d.wire((194, 140), (229, 140), (229, 68), (264, 68))
     d.wire((194, 164), (264, 164), accent=True)
     d.wire((194, 212), (488, 212))
@@ -100,7 +100,7 @@ def package_dependencies():
     d.node(24, 120, 170, 120, "auth", ["login · tokens", "sessions"], kind="box-focal")
     d.node(24, 416, 170, 56, "note", "the sample feature")
     d.node(264, 40, 176, 56, "account", "verify email · reset")
-    d.node(264, 136, 176, 56, "social", "GitHub and Google")
+    d.node(264, 136, 176, 56, "social · passkey", "GitHub, WebAuthn…")
     d.node(264, 232, 176, 56, "mfa", "authenticator codes")
     d.node(264, 328, 176, 56, "webhook", "signed deliveries")
     d.node(488, 40, 208, 248, "core",
@@ -108,7 +108,7 @@ def package_dependencies():
             "they import each other"])
     d.node(24, 512, 672, 60, "audit · common · config", "used by every package, so not drawn as arrows",
            tag="SHARED")
-    d.text(360, 604, "Only auth imports social. mfa is also used by webhook, whose signing secrets it encrypts.",
+    d.text(360, 604, "Only auth imports social and passkey. passkey and webhook also use mfa.",
            anchor="middle")
     d.save()
 

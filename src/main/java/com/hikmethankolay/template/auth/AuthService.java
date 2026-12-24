@@ -13,6 +13,7 @@ import com.hikmethankolay.template.common.ProblemType;
 import com.hikmethankolay.template.common.SecureTokens;
 import com.hikmethankolay.template.config.AppProperties;
 import com.hikmethankolay.template.mfa.MfaService;
+import com.hikmethankolay.template.passkey.PasskeyService;
 import com.hikmethankolay.template.security.AppUserDetails;
 import com.hikmethankolay.template.security.LoginAttemptService;
 import com.hikmethankolay.template.security.TokenService;
@@ -25,6 +26,7 @@ import com.hikmethankolay.template.user.UserRepository;
 import com.hikmethankolay.template.user.dto.UserResponse;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import org.springframework.core.NestedRuntimeException;
@@ -82,6 +84,8 @@ public class AuthService {
 
     private final KnownDevices knownDevices;
 
+    private final PasskeyService passkeys;
+
     /**
      * Creates the service.
      *
@@ -100,6 +104,7 @@ public class AuthService {
      * @param socialProfiles        exchanges provider codes for profiles
      * @param socialAccounts        maps provider accounts to users
      * @param knownDevices          recognizes the device of each login and reports new ones
+     * @param passkeys              checks passkeys used to sign in
      */
     public AuthService(
             AuthenticationManager authenticationManager,
@@ -116,7 +121,8 @@ public class AuthService {
             SocialLoginProviders socialProviders,
             SocialProfileClient socialProfiles,
             SocialAccountService socialAccounts,
-            KnownDevices knownDevices) {
+            KnownDevices knownDevices,
+            PasskeyService passkeys) {
         this.authenticationManager = authenticationManager;
         this.loginAttempts = loginAttempts;
         this.tokenService = tokenService;
@@ -132,6 +138,7 @@ public class AuthService {
         this.socialProfiles = socialProfiles;
         this.socialAccounts = socialAccounts;
         this.knownDevices = knownDevices;
+        this.passkeys = passkeys;
     }
 
     /**
@@ -234,11 +241,7 @@ public class AuthService {
             audit.record(AuditEvent.LOGIN_SUSPENDED, user.id(), "method", "password");
             throw accountSuspended();
         }
-        if (requireVerifiedEmail && !user.emailVerified()) {
-            audit.record(AuditEvent.LOGIN_UNVERIFIED, user.id());
-            throw new ApiException(
-                    HttpStatus.FORBIDDEN, ProblemType.EMAIL_NOT_VERIFIED, "Email address is not verified.");
-        }
+        requireVerifiedEmail(user.id(), user.emailVerified());
         return startSession(
                 user.id(),
                 user.username(),
@@ -323,6 +326,44 @@ public class AuthService {
     }
 
     /**
+     * Prepares a login with a passkey.
+     *
+     * @return the browser's options
+     * @throws ApiException 503 without Redis
+     */
+    public Map<String, Object> passkeyLoginOptions() {
+        return passkeys.requestOptions();
+    }
+
+    /**
+     * Logs a user in with a passkey. It verified its user, so no authenticator code is asked for. Failures are not
+     * counted against the account: a signature cannot be guessed, and a locked password login leaves the owner this
+     * way in.
+     *
+     * @param credential what the browser returned, as JSON
+     * @param rememberMe keep the session across browser restarts
+     * @return the tokens
+     * @throws BadCredentialsException if the passkey is unknown or does not verify
+     * @throws ApiException            403 if the account is suspended or must verify its email first, 503 without
+     *                                 Redis
+     */
+    public AuthTokens loginWithPasskey(String credential, boolean rememberMe) {
+        User user = passkeys.authenticate(credential)
+                .flatMap(userRepository::findById)
+                .orElseThrow(() -> {
+                    audit.record(AuditEvent.LOGIN_FAILED, null, "method", "passkey");
+                    return new BadCredentialsException("The passkey is unknown, does not verify or came too late.");
+                });
+        if (user.getSuspendedAt() != null) {
+            audit.record(AuditEvent.LOGIN_SUSPENDED, user.getId(), "method", "passkey");
+            throw accountSuspended();
+        }
+        requireVerifiedEmail(user.getId(), user.isEmailVerified());
+        return issueTokens(
+                user.getId(), user.getUsername(), user.getRole(), user.getSessionVersion(), rememberMe, "passkey");
+    }
+
+    /**
      * Logs in with an authorization code from GitHub or Google, creating or linking the user on first use
      * (see {@link SocialAccountService}).
      *
@@ -404,6 +445,14 @@ public class AuthService {
     private void requireCurrent(long userId, int sessionVersion) {
         if (!refreshTokens.isCurrent(userId, sessionVersion)) {
             throw new BadCredentialsException(RefreshTokenService.INVALID_REFRESH_TOKEN);
+        }
+    }
+
+    private void requireVerifiedEmail(long userId, boolean verified) {
+        if (requireVerifiedEmail && !verified) {
+            audit.record(AuditEvent.LOGIN_UNVERIFIED, userId);
+            throw new ApiException(
+                    HttpStatus.FORBIDDEN, ProblemType.EMAIL_NOT_VERIFIED, "Email address is not verified.");
         }
     }
 

@@ -313,6 +313,12 @@ app:
     encryption-key: ${MFA_ENCRYPTION_KEY:}
     # Time between a correct password and the authenticator code.
     challenge-ttl: ${MFA_CHALLENGE_TTL:5m}
+  passkeys:
+    # The domain passkeys belong to: the frontend's host or a parent domain of it. Empty: the host of
+    # MAIL_LINK_BASE_URL. Changing it later makes every existing passkey unusable.
+    rp-id: ${PASSKEY_RP_ID:}
+    max-per-user: 20
+    challenge-ttl: 5m
   social-login:
     # Frontend page GitHub and Google redirect to with ?code=...&state=...; register it at both providers.
     redirect-uri: ${OAUTH2_REDIRECT_URI:http://localhost:3000/oauth2/callback}

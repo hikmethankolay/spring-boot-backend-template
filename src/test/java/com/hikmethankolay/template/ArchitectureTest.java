@@ -84,6 +84,7 @@ class ArchitectureTest {
                     ROOT + ".mail..",
                     ROOT + ".mfa..",
                     ROOT + ".note..",
+                    ROOT + ".passkey..",
                     ROOT + ".security..",
                     ROOT + ".social..",
                     ROOT + ".token..",

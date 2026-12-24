@@ -13,7 +13,6 @@ import com.hikmethankolay.template.auth.KnownDevices;
 import com.hikmethankolay.template.mfa.Totp;
 import com.jayway.jsonpath.JsonPath;
 import jakarta.servlet.http.Cookie;
-import java.io.ByteArrayOutputStream;
 import java.time.Instant;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -249,21 +248,5 @@ class SecurityAlertIntegrationTest extends IntegrationTest {
                 .andExpect(status().isNoContent());
         assertThat(alert(address, "A GitHub account was unlinked from your account"))
                 .isPresent();
-    }
-
-    private static byte[] base32Decode(String text) {
-        String alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        int buffer = 0;
-        int bits = 0;
-        for (char c : text.toCharArray()) {
-            buffer = (buffer << 5) | alphabet.indexOf(c);
-            bits += 5;
-            if (bits >= 8) {
-                out.write((buffer >> (bits - 8)) & 0xff);
-                bits -= 8;
-            }
-        }
-        return out.toByteArray();
     }
 }

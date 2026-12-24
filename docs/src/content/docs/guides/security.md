@@ -373,6 +373,31 @@ which creates a new secret.
 - Nobody can turn off another user's 2FA. A user who lost both the app and the recovery codes needs an administrator
   to act in the database; decide and document that procedure.
 
+## Passkeys
+
+Users can add passkeys (WebAuthn) and sign in with a fingerprint, face or PIN instead of a password and code. They
+cannot be phished: the browser signs only for the site the passkey was made for
+([ADR 19](../../adr/0019-passkeys/)).
+
+| Step | Request | Then, in the browser |
+|------|---------|----------------------|
+| Add: options | `POST /api/v1/users/me/passkeys/options` with `{"currentPassword": "…"}`, plus `code` when 2FA is on | `navigator.credentials.create()` |
+| Add: store | `POST /api/v1/users/me/passkeys` with `{"name": "Laptop", "credential": …}` | |
+| Log in: options | `POST /api/v1/auth/login/passkey/options`, no body | `navigator.credentials.get()` |
+| Log in: finish | `POST /api/v1/auth/login/passkey` with `{"credential": …, "rememberMe": false}` | |
+
+- A passkey must check its user, so it counts as both factors: no authenticator code is asked for. That is why adding
+  one needs both when two-factor authentication is on.
+- Accepted origins are `CORS_ALLOWED_ORIGINS`. The domain is the host of `MAIL_LINK_BASE_URL`, or `PASSKEY_RP_ID`:
+  the frontend's host or a parent domain of it. **Changing it makes every existing passkey unusable.** Browsers need
+  HTTPS (or `localhost`) and refuse IP addresses.
+- Each set of options works once, for 5 minutes, and lives in Redis; without Redis passkeys answer `503`.
+- A signature counter that does not grow is refused, the sign of a copied security key. Synced passkeys keep none.
+- Adding and removing one is emailed to the user and audited. Removing one needs the password.
+- A password change ends the sessions but **keeps the passkeys**. A user who thinks someone else had access should
+  also check the list.
+- `passkeys` holds public keys only: a database dump cannot sign in.
+
 ## Login with GitHub and Google
 
 Set `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET` and/or `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`, and register
@@ -540,6 +565,7 @@ Security events are written to the `audit` logger and counted in the `security_a
 | `auth.mfa_failed`, `auth.recovery_code_used`, `auth.social_account_linked`, `auth.social_account_unlinked` | Second factor and social login |
 | `auth.logout`, `auth.session_revoked`, `auth.other_sessions_revoked`, `auth.sessions_revoked`, `auth.refresh_token_reused`, `auth.session_expired_absolute` | Session changes |
 | `user.mfa_enabled`, `user.mfa_disabled`, `user.recovery_codes_regenerated` | Two-factor authentication turned on or off, new recovery codes |
+| `user.passkey_added`, `user.passkey_removed` | Passkeys added and removed; logins with one are `auth.login_succeeded` with `method: passkey` |
 | `user.registered`, `user.registration_repeated`, `user.email_verified`, `user.email_change_requested`, `user.email_changed`, `user.password_changed` | Account changes |
 | `user.password_reset_requested`, `user.password_reset_completed` | Password reset |
 | `user.account_deleted`, `user.data_exported` | Personal data requests |
@@ -587,7 +613,7 @@ left to the `audit` log lines and your log tooling; the Grafana dashboard only h
 The rate limit and revocation checks fail open: if Redis is unreachable, requests are allowed and a warning is
 logged. That keeps the API available, at the cost of briefly disabling these protections. Login fails closed instead:
 it answers `503` (`urn:problem:login-unavailable`) until Redis is back, so an outage is never a window for unlimited
-password guessing; the second login step of users with 2FA also needs Redis, and so does every action confirmed with
+password guessing; the second login step of users with 2FA and passkeys also need Redis, and so does every action confirmed with
 the current password (`503` too). The `Idempotency-Key` header is ignored while Redis is down, so a retried `POST`
 may run twice. Signed-in clients are unaffected, and refresh tokens live in PostgreSQL and keep working. See
 [ADR 2](../../adr/0002-redis-fail-open/) and [Production](../production/).

@@ -78,6 +78,8 @@ public class SecurityConfig {
         "/api/v1/auth/register/complete",
         "/api/v1/auth/login",
         "/api/v1/auth/login/mfa",
+        "/api/v1/auth/login/passkey",
+        "/api/v1/auth/login/passkey/options",
         "/api/v1/auth/oauth2/*",
         "/api/v1/auth/refresh",
         "/api/v1/auth/logout",
