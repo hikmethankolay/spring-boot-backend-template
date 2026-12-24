@@ -81,6 +81,7 @@ preferences endpoint, the unsubscribe links and the data export pick it up.
 | A GitHub (Google) account was linked | A provider account is linked to an existing account | The user |
 | A GitHub (Google) account was unlinked | The user unlinks a provider account | The user |
 | New two-factor recovery codes were created | The user replaces their recovery codes | The user |
+| A passkey was added to / removed from your account | The user adds or removes a passkey (its name) | The user |
 | A new access token was created for your account | A personal access token is created (name, scope, expiry) | The user |
 | A webhook endpoint was turned off | `410 Gone` or too many failed deliveries in a row | The endpoint's owner |
 

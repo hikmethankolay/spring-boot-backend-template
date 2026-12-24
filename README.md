@@ -112,7 +112,7 @@ To stop the app, press Ctrl+C and run `scripts/db.sh down`.
 | Area | What you get |
 |------|--------------|
 | Sign-up and login | Email-first sign-up, login by username or email, "remember me", JWT access tokens (HS256 or RS256 with a JWK Set) and rotating refresh tokens with reuse detection, HttpOnly cookies or Bearer tokens |
-| Account security | Two-factor authentication (TOTP) with recovery codes, GitHub and Google login with PKCE, session list with remote logout, every session ended on a password change, brute-force lockout per IP and account (also for password confirmations), breached-password check, a security activity page from the audit log |
+| Account security | Passkeys (WebAuthn), two-factor authentication (TOTP) with recovery codes, GitHub and Google login with PKCE, session list with remote logout, every session ended on a password change, brute-force lockout per IP and account (also for password confirmations), breached-password check, a security activity page from the audit log |
 | API access for scripts | Personal access tokens (`pat_…`): scoped read/write, expiring, revocable, hashed at rest, acting with the user's role up to a deployment-set cap, never allowed to change the account itself |
 | Webhooks | Signed (Standard Webhooks) event delivery to user endpoints through an outbox, retries with backoff, delivery log, secret rotation, automatic turn-off of dead receivers, SSRF guard on every connection; `WebhookEvents.publish` for your own events |
 | File uploads | Off by default: users' own files in Amazon S3 or any S3-compatible server, streamed through the API with ownership checks, size, type and count limits, and removal with the file or the account |
@@ -120,7 +120,7 @@ To stop the app, press Ctrl+C and run `scripts/db.sh down`.
 | Roles | `USER`, `ADMIN` and a single `OWNER`; role changes and administrator management need the owner and their password; administrators suspend and reactivate accounts |
 | Email | HTML templates with a plain-text twin and a shared layout, a transactional outbox with retries, snapshot tests of every template |
 | Email preferences | Transactional and optional categories, a preferences endpoint, unsubscribe links and RFC 8058 one-click `List-Unsubscribe` headers, opt-outs honoured even for queued mail |
-| Security alerts | Emails on a sign-in from a new device (OWASP-style device cookie), password, email address and two-factor changes and linked accounts |
+| Security alerts | Emails on a sign-in from a new device (OWASP-style device cookie), password, email address and two-factor changes, passkeys and linked accounts |
 | Broadcasts | Owner-only announcements by role in an optional category, with preview, password check, background queuing and sending after all other mail |
 | API | Versioned REST API, RFC 9457 problem details with stable `urn:problem` types, pagination with an allow-listed sort, `Idempotency-Key` for safe `POST` retries, OpenAPI document and Swagger UI, generated TypeScript (or any language) client |
 | Protection | Deny-by-default security, CSRF guard for cookie clients, CORS, security headers and CSP, per-IP and per-route rate limiting, audit log in an append-only table |

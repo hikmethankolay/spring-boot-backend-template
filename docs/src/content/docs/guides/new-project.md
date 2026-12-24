@@ -56,8 +56,8 @@ login with GitHub and Google (`social/`) are also called from `auth/`, and `webh
 they take a few more steps. Either can be removed on its own. Both change the API, so clients and `scripts/client.sh` output must follow.
 
 <figure>
-  <img class="dark:sl-hidden" src="../../diagrams/package-dependencies-light.svg" width="720" height="640" alt="auth depends on account, social, mfa and the core of user, security, mail and token, which import each other; account, social and mfa depend on that core; webhook depends on the core and on mfa for its secret cipher; note depends on the core and on webhook; file depends on the core; every package uses audit, common and config; only auth imports social." />
-  <img class="light:sl-hidden" src="../../diagrams/package-dependencies-dark.svg" width="720" height="640" alt="auth depends on account, social, mfa and the core of user, security, mail and token, which import each other; account, social and mfa depend on that core; webhook depends on the core and on mfa for its secret cipher; note depends on the core and on webhook; file depends on the core; every package uses audit, common and config; only auth imports social." />
+  <img class="dark:sl-hidden" src="../../diagrams/package-dependencies-light.svg" width="720" height="640" alt="auth depends on account, social, passkey, mfa and the core of user, security, mail and token, which import each other; account, social, passkey and mfa depend on that core; passkey depends on mfa to confirm its owner; webhook depends on the core and on mfa for its secret cipher; note depends on the core and on webhook; file depends on the core; every package uses audit, common and config; only auth imports social and passkey." />
+  <img class="light:sl-hidden" src="../../diagrams/package-dependencies-dark.svg" width="720" height="640" alt="auth depends on account, social, passkey, mfa and the core of user, security, mail and token, which import each other; account, social, passkey and mfa depend on that core; passkey depends on mfa to confirm its owner; webhook depends on the core and on mfa for its secret cipher; note depends on the core and on webhook; file depends on the core; every package uses audit, common and config; only auth imports social and passkey." />
 </figure>
 
 Leave `V7__two_factor_and_social_login.sql` as it is; it has run in every existing database. Drop the tables in a new
@@ -89,6 +89,9 @@ Accounts created through GitHub or Google stay; their users set a password throu
 
 ### Two-factor authentication
 
+`passkey/` confirms the user through `MfaService`: replace that call with `userService.confirmPassword`, or
+remove passkeys first (below).
+
 1. Keep `SecretCipher`: `webhook/WebhookSecrets` encrypts signing secrets with it, under its own key
    (`WEBHOOK_ENCRYPTION_KEY`). Move it and `SecretCipherTest` to `common/`, delete its `@Component` annotation and
    the constructor that takes `AppProperties`, and delete the tests of that constructor.
@@ -118,6 +121,14 @@ Accounts created through GitHub or Google stay; their users set a password throu
        DROP COLUMN IF EXISTS totp_enabled,
        DROP COLUMN IF EXISTS totp_last_step;
    ```
+
+### Passkeys
+
+1. Delete `passkey/` in `src/main` and `src/test` and `auth/dto/PasskeyLoginRequest`.
+2. `AuthController` and `AuthService`: delete the two passkey methods, and the `passkeys` field.
+3. Delete the passkey entries of `ProblemType`, `AuditEvent`, `SecurityMailer`, `SecurityConfig.PUBLIC_PATHS`,
+   `spotbugs-exclude.xml`, `application.yml` and `.env.example`, and both `webauthn4j` dependencies.
+4. Add the migration `DROP TABLE IF EXISTS passkeys;`.
 
 ### Then
 
@@ -172,6 +183,7 @@ src/main/java/com/hikmethankolay/template/
 ├── auth/        login (with the two-factor step), refresh-token rotation, logout, session revocation
 ├── account/     email verification, email change confirmation and password reset: tokens, mailer, endpoints
 ├── mfa/         two-factor authentication: TOTP enrollment, encrypted secrets, recovery codes
+├── passkey/     passkeys: adding, removing and checking WebAuthn credentials
 ├── social/      login with GitHub and Google: profile client, linked identities
 ├── token/       personal access tokens (Bearer pat_...): issuing, revocation, scope checks
 ├── user/        User entity, service, controllers, suspension, security activity, account deletion, data export,

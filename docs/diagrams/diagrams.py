@@ -30,7 +30,7 @@ def architecture():
            kind="box-focal")
     d.node(400, 168, 272, 80, "REST controllers", ["/api/v1 · /actuator", "/.well-known/jwks.json"], tag="WEB")
     d.node(48, 288, 624, 72, "Services and transactions",
-           "auth · account · mfa · social · user · token · note · file · webhook · audit · mail", tag="DOMAIN")
+           ["auth · account · mfa · passkey · social · user · token", "note · file · webhook · audit · mail outbox"], tag="DOMAIN")
     d.node(24, 424, 156, 96, "PostgreSQL 19", ["Flyway schema", "access tokens"], tag="STORE")
     d.node(196, 424, 156, 96, "Redis 8", ["limits · revocation", "MFA · idempotency", "cache"], tag="STORE")
     d.node(368, 424, 156, 96, "SMTP server", ["via the outbox", "Mailpit in dev"], tag="EXTERNAL", kind="box-ext")

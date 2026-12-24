@@ -167,6 +167,39 @@ public class SecurityMailer {
     }
 
     /**
+     * Tells the user a passkey was added.
+     *
+     * @param to   the user's address
+     * @param name the passkey's name
+     */
+    public void passkeyAdded(String to, String name) {
+        send(
+                "passkey-added",
+                to,
+                "A passkey was added to your account",
+                "A passkey was added to your account. It can sign in without your password or a code until you remove "
+                        + "it. If you did not add it, remove it and change your password.",
+                "Name",
+                name);
+    }
+
+    /**
+     * Tells the user a passkey was removed.
+     *
+     * @param to   the user's address
+     * @param name the passkey's name
+     */
+    public void passkeyRemoved(String to, String name) {
+        send(
+                "passkey-removed",
+                to,
+                "A passkey was removed from your account",
+                "A passkey was removed from your account, and can no longer be used to sign in.",
+                "Name",
+                name);
+    }
+
+    /**
      * Reports that the two-factor recovery codes were replaced.
      *
      * @param to the user's address

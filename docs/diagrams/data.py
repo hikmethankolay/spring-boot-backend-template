@@ -28,12 +28,12 @@ def table(d, x, y, w, name, rows, kind="box", note=None):
 
 
 def data_model():
-    d = Diagram("data-model", 720, 1116, "Database tables",
-                "Ten tables belong to a user through user_id and are deleted with it, and webhook deliveries go "
+    d = Diagram("data-model", 720, 1258, "Database tables",
+                "Eleven tables belong to a user through user_id and are deleted with it, and webhook deliveries go "
                 "with their endpoint; broadcasts keep their sender as a nullable reference; the email outbox and the "
                 "append-only audit log have no foreign key to users, nor has the queue of stored objects to "
                 "remove, which a trigger on stored_files fills.")
-    d.zone(14, 790, 692, 286, "NO FOREIGN KEY TO users")
+    d.zone(14, 932, 692, 286, "NO FOREIGN KEY TO users")
     account = table(d, 14, 40, 190, "account_tokens", [
         ("id", "PK"), ("user_id", "FK"), ("type", "3 PURPOSES"), ("token_hash", "UQ"), ("expires_at", "")])
     recovery = table(d, 14, 184, 190, "recovery_codes", [
@@ -43,7 +43,10 @@ def data_model():
     access = table(d, 14, 436, 190, "access_tokens", [
         ("id", "PK"), ("user_id", "FK"), ("name", ""), ("token_hash", "UQ"), ("scope", "READ·WRITE"),
         ("expires_at", ""), ("last_used_at", "")])
-    files = table(d, 14, 622, 190, "stored_files", [
+    passkeys = table(d, 14, 622, 190, "passkeys", [
+        ("id", "PK"), ("user_id", "FK"), ("credential_id", "UQ"), ("credential_data", "KEY"),
+        ("sign_count", "")])
+    files = table(d, 14, 764, 190, "stored_files", [
         ("id", "PK"), ("user_id", "FK"), ("object_key", "UUID · UQ"), ("name, content_type", ""), ("size", "")])
     refresh = table(d, 516, 40, 190, "refresh_tokens", [
         ("id", "PK"), ("user_id", "FK"), ("family_id", "SESSION ID"), ("token_hash", "UQ"), ("used_at", "REUSE"),
@@ -57,9 +60,10 @@ def data_model():
         ("previous_secret", "ROTATION"), ("enabled", "AUTO-OFF")])
     # Foreign keys enter users from the side; the lower tables climb through the gaps between the columns.
     d.wire((204, account(1)), (252, account(1)))
-    d.wire((204, recovery(1)), (216, recovery(1)), (216, 150), (252, 150))
-    d.wire((204, notes(1)), (228, notes(1)), (228, 190), (252, 190))
-    d.wire((204, access(1)), (240, access(1)), (240, 230), (252, 230))
+    d.wire((204, recovery(1)), (212, recovery(1)), (212, 150), (252, 150))
+    d.wire((204, notes(1)), (221, notes(1)), (221, 180), (252, 180))
+    d.wire((204, access(1)), (230, access(1)), (230, 210), (252, 210))
+    d.wire((204, passkeys(1)), (239, passkeys(1)), (239, 240), (252, 240))
     d.wire((204, files(1)), (246, files(1)), (246, 270), (252, 270))
     d.wire((204, files(2)), (252, files(2)), dashed=True)
     d.wire((516, refresh(1)), (468, refresh(1)))
@@ -81,23 +85,23 @@ def data_model():
     table(d, 252, 448, 216, "mail_broadcasts", [
         ("id", "PK"), ("category, subject, body", ""), ("queued, suppressed", ""),
         ("last_user_id", "RESUME"), ("progress_at", ""), ("created_by", "SET NULL")])
-    table(d, 252, 644, 216, "file_deletions", [
+    table(d, 252, 786, 216, "file_deletions", [
         ("object_key", "PK"), ("delete_after", "DUE")], note="BY TRIGGER")
     table(d, 516, 622, 190, "webhook_deliveries", [
         ("id", "PK"), ("endpoint_id", "FK"), ("message_id, payload", ""), ("status", "PENDING·SENT·FAILED"),
         ("attempts", ""), ("next_attempt_at", "DUE")])
-    table(d, 34, 824, 310, "email_outbox", [
+    table(d, 34, 966, 310, "email_outbox", [
         ("id", "PK"), ("recipient, subject", ""), ("body, html_body", "HTML OPTIONAL"),
         ("attempts, next_attempt_at", "INDEX"), ("last_error, unsubscribe_token", ""),
         ("failed_at", "DEAD LETTER"), ("broadcast_id", "BROADCASTS LAST")])
-    table(d, 376, 824, 310, "audit_events", [
+    table(d, 376, 966, 310, "audit_events", [
         ("id", "PK"), ("occurred_at, action", ""), ("user_id", "NO FK"), ("actor_id, client_ip", ""),
         ("details", "JSONB")], note="APPEND-ONLY")
     for i, line in enumerate(["audit_events refuses UPDATE, DELETE and TRUNCATE through a trigger;",
                               "only purge_audit_events() removes rows older than 90 days, in batches.",
                               "With no foreign key, the trail outlives a deleted user."]):
-        d.text(360, 1008 + 20 * i, line, anchor="middle")
-    d.legend(1100, [("wire", "foreign key, ON DELETE CASCADE"), ("box-focal", "parent of ten tables")])
+        d.text(360, 1150 + 20 * i, line, anchor="middle")
+    d.legend(1242, [("wire", "foreign key, ON DELETE CASCADE"), ("box-focal", "parent of eleven tables")])
     d.save()
 
 

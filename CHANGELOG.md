@@ -8,6 +8,9 @@ releases use [semantic versioning](https://semver.org/). Each release's full lis
 
 ### Added
 
+- Passkeys: users add them with their password (and a code when two-factor authentication is on) and sign in with a
+  fingerprint, face or PIN instead of a password and code. New endpoints under `/api/v1/users/me/passkeys` and
+  `/api/v1/auth/login/passkey`, the `passkeys` table (`V24`) and the optional `PASSKEY_RP_ID` (ADR 19).
 - File uploads (`/api/v1/files`), off unless `FILES_ENABLED=true`: users upload, list, download and delete their own PNG,
   JPEG, GIF and PDF files, kept in Amazon S3 or an S3-compatible server. Size and count limits, files deleted with
   their account, and a SeaweedFS container for development (`docker compose --profile files up -d`) and tests. Adds
@@ -25,7 +28,7 @@ releases use [semantic versioning](https://semver.org/). Each release's full lis
   outbox and the broadcast check now run at a fixed rate (ADR 18).
 - The Kubernetes pod is no longer killed for its memory use under load: the limit is 1 GiB (was 768 MiB) and the heap
   takes 60% of it (was 75%).
-- The guides name the first free migration.
+- The guides name the right first free migration.
 
 ### Changed
 

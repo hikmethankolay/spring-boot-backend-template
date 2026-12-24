@@ -68,6 +68,7 @@ language; see [Clients in other languages](../api/#clients-in-other-languages).
 | Recent activity | `GET /api/v1/users/me/security-events`: logins, failed logins, password and email changes, with time and IP |
 | Sessions | `GET /api/v1/users/me/sessions`; show the `userAgent`, `ipAddress` and `lastUsedAt`, label the `current` one, and offer `DELETE /api/v1/users/me/sessions/{id}` for the others and `DELETE /api/v1/users/me/sessions` to sign out all of them at once |
 | Linked accounts | `GET /api/v1/users/me/social-accounts`; offer `DELETE /api/v1/users/me/social-accounts/{id}` with `{"currentPassword": "…"}` to unlink one |
+| Passkeys | `GET /api/v1/users/me/passkeys`; see [adding one](#passkeys); offer `DELETE /api/v1/users/me/passkeys/{id}` with `{"currentPassword": "…"}` to remove one |
 | Access tokens | `GET /api/v1/users/me/access-tokens`; create with `POST` and `{"name", "scope", "expiresInDays", "currentPassword"}` and show the returned `token` (`pat_…`) once, it cannot be read again; revoke with `DELETE /api/v1/users/me/access-tokens/{id}`. See [personal access tokens](../security/#personal-access-tokens) |
 | Webhooks | `GET`/`POST /api/v1/webhooks` with `{"url", "description", "eventTypes"}`; show the returned `secret` (`whsec_…`) once. Offer `PATCH`, `DELETE`, `POST …/{id}/test`, `POST …/{id}/secret` and the delivery log `GET …/{id}/deliveries` with a retry button; see [Webhooks](../webhooks/) |
 | Files | Only with `FILES_ENABLED=true`: `POST /api/v1/files` with a `FormData` whose part is named `file` (do not set `Content-Type` yourself); list with `GET`, download `GET …/{id}/content` as a `Blob`, remove with `DELETE`. Show `413 file-too-large`, `415 file-type-not-allowed` and `409 file-limit-reached`; see [File uploads](../files/) |
@@ -110,6 +111,37 @@ To turn two-factor authentication on, `POST /api/v1/users/me/mfa/totp` returns a
 code (any QR library), then send the password and the first code to `/confirm` and show the ten recovery codes it
 returns. They are shown only once. `POST /api/v1/users/me/mfa/totp/recovery-codes` with the password and a code from
 the app replaces them with ten new ones, shown once as well.
+
+### Passkeys
+
+Browsers convert the options and the answer themselves, so pass both through as they are:
+
+```ts
+const post = async (path: string, body?: unknown) => {
+  const response = await fetch(`${API}/api/v1${path}`, {
+    method: "POST", credentials: "include",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify(body ?? {}),
+  });
+  if (!response.ok) throw await response.json(); // see Errors below
+  return response.json();
+};
+
+// Add one, in the account settings. `code` only when two-factor authentication is on.
+const creation = await post("/users/me/passkeys/options", { currentPassword, code });
+const created = await navigator.credentials.create({
+  publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(creation),
+}) as PublicKeyCredential;
+await post("/users/me/passkeys", { name: "Laptop", credential: created.toJSON() });
+
+// Log in with one.
+const request = await post("/auth/login/passkey/options");
+const answer = await navigator.credentials.get({
+  publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(request),
+}) as PublicKeyCredential;
+await post("/auth/login/passkey", { credential: answer.toJSON(), rememberMe });
+```
+
+Both prompts throw `NotAllowedError` when the user cancels; show the login form again.
 
 ## Refreshing
 
