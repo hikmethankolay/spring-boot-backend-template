@@ -3,7 +3,7 @@
 # --- Build stage: compile, extract the layered jar and list the JDK modules it needs ---
 # Runs on the build machine's platform: the jar is the same for every target architecture.
 # Base images are pinned by digest for reproducible builds; Dependabot proposes updates.
-FROM --platform=$BUILDPLATFORM eclipse-temurin:25-jdk@sha256:ce2ef9d2d67a68de5e196d4de9d743327c44a10b57fe02ec39f572c652cacfd3 AS build
+FROM --platform=$BUILDPLATFORM eclipse-temurin:25-jdk@sha256:a3004be8af9de358fb952d3535a3c3475d16d32430b9dff29f91a6fb8f9c8677 AS build
 WORKDIR /workspace
 
 COPY .mvn .mvn
@@ -24,7 +24,7 @@ RUN jdeps --ignore-missing-deps --multi-release 25 --print-module-deps --recursi
 
 # --- JRE stage: a Java runtime with only those modules ---
 # Runs on the target platform, because jlink copies that platform's native libraries.
-FROM eclipse-temurin:25-jdk@sha256:ce2ef9d2d67a68de5e196d4de9d743327c44a10b57fe02ec39f572c652cacfd3 AS jre
+FROM eclipse-temurin:25-jdk@sha256:a3004be8af9de358fb952d3535a3c3475d16d32430b9dff29f91a6fb8f9c8677 AS jre
 COPY --from=build /workspace/modules.txt /modules.txt
 RUN jlink --add-modules "$(cat /modules.txt)" --strip-debug --no-man-pages --no-header-files --compress=zip-6 \
       --output /jre
