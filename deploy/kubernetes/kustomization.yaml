@@ -21,4 +21,4 @@ images:
   # pods run name:tag@digest, so a moved tag cannot change what runs. migrate-job.yaml is kept on the same image.
   - name: ghcr.io/hikmethankolay/spring-boot-backend-template
     newTag: "5.4.0"
-    digest: sha256:b1bebfbada8de0f79d67f0ec61b8c86187bcd56371d2fe616e5d86609b5c018d
+    digest: sha256:3f8abb4ee096df10faaf0332cfae834bcb15284b092c517c326b692cad204a81
