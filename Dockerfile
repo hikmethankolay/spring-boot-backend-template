@@ -33,13 +33,16 @@ RUN jlink --add-modules "$(cat /modules.txt)" --strip-debug --no-man-pages --no-
 # The cache only works with this exact runtime, these jars and this path, hence the same base, /opt/java and /app as
 # below. The run stops once the context is ready (spring.context.exit) and connects to nothing: no migrations, no schema
 # check, no JDBC metadata. Its secrets are dummies that no running app uses.
-FROM eclipse-temurin:25-jdk@sha256:ce2ef9d2d67a68de5e196d4de9d743327c44a10b57fe02ec39f572c652cacfd3 AS aot
+# BuildKit's container builder (the release uses it) sets OTEL_* to its own trace socket, which Spring Boot would read
+# and refuse, so they are unset.
+FROM eclipse-temurin:25-jdk@sha256:a3004be8af9de358fb952d3535a3c3475d16d32430b9dff29f91a6fb8f9c8677 AS aot
 COPY --from=jre /jre /opt/java
 WORKDIR /app
 COPY --from=build /workspace/target/extracted/dependencies/ ./
 COPY --from=build /workspace/target/extracted/snapshot-dependencies/ ./
 COPY --from=build /workspace/target/extracted/application/ ./
-RUN dummy="$(od -An -N48 -tx1 /dev/urandom | tr -d ' \n')" \
+RUN unset OTEL_TRACES_EXPORTER OTEL_EXPORTER_OTLP_TRACES_ENDPOINT OTEL_EXPORTER_OTLP_TRACES_PROTOCOL \
+ && dummy="$(od -An -N48 -tx1 /dev/urandom | tr -d ' \n')" \
  && JWT_SECRET="$dummy" MFA_ENCRYPTION_KEY="$dummy" WEBHOOK_ENCRYPTION_KEY="$dummy" FLYWAY_ENABLED=false \
     /opt/java/bin/java -XX:AOTCacheOutput=app.aot -Dspring.context.exit=onRefresh \
       -Dspring.jpa.hibernate.ddl-auto=none -Dspring.jpa.properties.hibernate.boot.allow_jdbc_metadata_access=false \
