@@ -46,7 +46,7 @@ import org.springframework.web.util.pattern.PathPatternParser;
  * {@code server.forward-headers-strategy} so it is the real client address.</p>
  */
 @Component
-@Order(Ordered.HIGHEST_PRECEDENCE + 3)
+@Order(Ordered.HIGHEST_PRECEDENCE + 4)
 public class RateLimitFilter extends OncePerRequestFilter {
 
     private static final Logger log = LoggerFactory.getLogger(RateLimitFilter.class);
