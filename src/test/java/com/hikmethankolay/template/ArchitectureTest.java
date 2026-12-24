@@ -4,13 +4,18 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.GeneralCodingRules.NO_CLASSES_SHOULD_ACCESS_STANDARD_STREAMS;
 import static com.tngtech.archunit.library.GeneralCodingRules.NO_CLASSES_SHOULD_USE_FIELD_INJECTION;
 import static com.tngtech.archunit.library.GeneralCodingRules.NO_CLASSES_SHOULD_USE_JAVA_UTIL_LOGGING;
+import static org.assertj.core.api.Assertions.assertThat;
 
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 import jakarta.persistence.Entity;
+import java.util.List;
 import org.springframework.data.repository.Repository;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -47,6 +52,22 @@ class ArchitectureTest {
             .dependOnClassesThat()
             .areAnnotatedWith(RestController.class)
             .because("controllers are entry points, not reusable components");
+
+    @ArchTest
+    static void onlyOneJobUsesFixedDelay(JavaClasses classes) {
+        // With virtual threads on, all fixed-delay jobs share one thread: a slow one holds up the others (ADR 18).
+        List<String> fixedDelayJobs = classes.stream()
+                .flatMap(type -> type.getMethods().stream())
+                .filter(method -> method.isAnnotatedWith(Scheduled.class))
+                .filter(method -> {
+                    Scheduled job = method.getAnnotationOfType(Scheduled.class);
+                    return job.fixedDelay() >= 0 || !job.fixedDelayString().isEmpty();
+                })
+                .map(JavaMethod::getName)
+                .toList();
+
+        assertThat(fixedDelayJobs).containsExactly("deliverDue");
+    }
 
     /** The application's root package, so the rule below survives scripts/rename-project.sh. */
     private static final String ROOT = ArchitectureTest.class.getPackageName();

@@ -313,8 +313,12 @@ public class EmailOutbox {
         });
     }
 
-    /** Sends the emails that are due. Runs on every instance; row locks keep them from sending the same email. */
-    @Scheduled(fixedDelayString = "${app.mail.outbox-poll-interval}")
+    /**
+     * Sends the emails that are due. Runs on every instance; row locks keep them from sending the same email, also
+     * when a run overlaps the previous one. At a fixed rate, because all fixed-delay jobs share one thread, which the
+     * webhook dispatcher can hold for minutes (ADR 18).
+     */
+    @Scheduled(fixedRateString = "${app.mail.outbox-poll-interval}")
     public void sendDue() {
         // The interval is validated as AppProperties.Mail.outboxPollInterval at startup, before the scheduler starts.
         sendDue(Instant.now());
@@ -328,7 +332,7 @@ public class EmailOutbox {
     public void sendDue(Instant now) {
         // One transaction per email: a batch idles in its transaction while SMTP works, and when PostgreSQL ends it
         // (idle_in_transaction_session_timeout) the emails already sent are sent again and failures are not counted.
-        // Sends while emails are due, for at most one poll interval so the scheduler thread is not held forever.
+        // Sends while emails are due, for at most one poll interval so runs do not pile up.
         long deadline = System.nanoTime() + properties.outboxPollInterval().toNanos();
         Boolean found;
         do {

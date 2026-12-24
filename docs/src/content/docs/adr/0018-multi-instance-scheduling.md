@@ -38,7 +38,13 @@ token emails) on `hashtextextended` keys.
 on a thread of its own, so `spring.task.execution.shutdown` gives it 25 s to finish when the pod stops; the scheduler
 gets the same (`spring.task.scheduling.shutdown`), so an email being sent is not interrupted and sent again. With
 `spring.threads.virtual.enabled=true` both use virtual threads. `WebhookSender` keeps its own deadline scheduler,
-since with virtual threads off Boot's scheduler has one thread, held by the dispatcher.
+since with virtual threads off the dispatcher may hold one of the few scheduler threads.
+
+**One fixed-delay job.** With virtual threads on, Spring runs every `fixedDelay` job on a single thread, and one run of
+the webhook dispatcher can take minutes when receivers are slow. So only `WebhookDispatcher.deliverDue` uses
+`fixedDelay`; the others use `fixedRate` or `cron`, which start each run on a thread of its own and may overlap, so
+they must be safe to. `ArchitectureTest` fails when a second one appears. With virtual threads off,
+`spring.task.scheduling.pool.size` (3) keeps them apart.
 
 **Failures are visible.** Boot times every `@Scheduled` method as `tasks_scheduled_execution_seconds`;
 `ScheduledTaskFailing` fires when one ends with `outcome="ERROR"` within 30 minutes, labelled by `code_function`

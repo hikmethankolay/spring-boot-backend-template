@@ -90,7 +90,7 @@ Run `scripts/test.sh` after each one (`scripts/test.sh --unit` skips the Testcon
 
 ### Add a table
 
-1. Add `src/main/resources/db/migration/V23__<description>.sql`, the number after the last migration (`V22__audit_purge_batches_and_user_search_indexes.sql`). Never edit a migration that has already been applied.
+1. Add `src/main/resources/db/migration/V24__<description>.sql`, the number after the last migration (`V23__audit_append_only_pinned_owner_lookup.sql`). Never edit a migration that has already been applied.
 2. For data about a user, reference `users(id)` with `ON DELETE CASCADE`.
 
 ### Add a feature package

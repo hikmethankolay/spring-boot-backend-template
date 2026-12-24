@@ -36,7 +36,8 @@ public class WebhookSender implements DisposableBean {
 
     /**
      * Aborts requests that run past their deadline. Its own scheduler, not the application's: with virtual threads off,
-     * Boot's scheduler has one thread, which the {@code @Scheduled} dispatcher calling {@link #send} is holding.
+     * Boot's scheduler has a few threads, which the {@code @Scheduled} dispatcher calling {@link #send} and the other
+     * jobs may all be holding.
      */
     private final SimpleAsyncTaskScheduler scheduler = new SimpleAsyncTaskScheduler();
 

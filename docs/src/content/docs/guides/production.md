@@ -208,10 +208,14 @@ On one server with 2 CPUs and 4 GB shared by the app, PostgreSQL and Redis, the
 - **CPU, not memory, is the limit.** To serve more, add CPUs or instances; more memory does not help. Keep the rate
   limit on: it stops a flood of logins before it uses up the database connections.
 
-The Kubernetes manifests size pods differently (a 250m CPU request and a 768 MiB memory limit) and scale out on CPU
+The Kubernetes manifests size pods differently (a 250m CPU request and a 1 GiB memory limit) and scale out on CPU
 with the HorizontalPodAutoscaler, so load test your own pods before relying on these numbers. Without a CPU limit the
 JVM would see every core of the node and hash that many passwords at once (19 MiB each), so the Deployment sets
 `JAVA_TOOL_OPTIONS=-XX:ActiveProcessorCount=2`; raise it together with the memory limit.
+
+That limit is tested: one container with 1 GiB, two processors for the JVM and 200 users of the load test for a minute
+peaked at 940 MiB without a failed request. With 768 MiB and 75% of it for the heap, the kernel killed it within that
+minute.
 
 ### Database connections
 
@@ -273,8 +277,8 @@ HTTPS URL (providers call it server to server), and set up SPF, DKIM and DMARC f
 provider. Account and security emails are transactional and carry no unsubscribe link.
 
 Owner broadcasts drain after every other email waiting. Each instance sends one email per transaction, as fast as
-SMTP accepts them, for at most one `MAIL_OUTBOX_POLL_INTERVAL` (10 s), then pauses for one interval; the outbox has
-no rate limit of its own. Check that this stays under your provider's sending rate, and as volume grows,
+SMTP accepts them, until the outbox is empty; a run lasts about one `MAIL_OUTBOX_POLL_INTERVAL` (10 s) and the next
+one takes over. The outbox has no rate limit of its own. Check that this stays under your provider's sending rate, and as volume grows,
 send from a separate subdomain so the reputation of broadcasts cannot hurt password resets.
 
 ## Checklist
