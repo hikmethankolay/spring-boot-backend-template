@@ -10,8 +10,8 @@
     "version" : "v1"
   },
   "servers" : [ {
-    "url" : "/",
-    "description" : "The host serving this document"
+    "description" : "The host serving this document",
+    "url" : "/"
   } ],
   "tags" : [ {
     "description" : "Registration, login, token refresh and logout",
@@ -720,6 +720,210 @@
         },
         "security" : [ ],
         "summary" : "Finish a login with an authenticator or recovery code",
+        "tags" : [ "Authentication" ]
+      }
+    },
+    "/api/v1/auth/login/passkey" : {
+      "post" : {
+        "description" : "Never asks for an authenticator code: the passkey already checked a PIN, fingerprint or face on top of the device.",
+        "operationId" : "loginWithPasskey",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PasskeyLoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description" : "Logged in; the tokens are also set as HttpOnly cookies",
+            "headers" : {
+              "RateLimit-Limit" : {
+                "$ref" : "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining" : {
+                "$ref" : "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset" : {
+                "$ref" : "#/components/headers/RateLimit-Reset"
+              },
+              "Set-Cookie" : {
+                "description" : "The access token cookie (path /) and the refresh token cookie (path /api/v1/auth)",
+                "schema" : {
+                  "type" : "string"
+                },
+                "style" : "simple"
+              },
+              "X-Trace-Id" : {
+                "$ref" : "#/components/headers/X-Trace-Id"
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/BadRequest"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The passkey is unknown or does not verify, or the options expired or were used",
+            "headers" : {
+              "RateLimit-Limit" : {
+                "$ref" : "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining" : {
+                "$ref" : "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset" : {
+                "$ref" : "#/components/headers/RateLimit-Reset"
+              },
+              "WWW-Authenticate" : {
+                "$ref" : "#/components/headers/WWW-Authenticate"
+              },
+              "X-Trace-Id" : {
+                "$ref" : "#/components/headers/X-Trace-Id"
+              }
+            }
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The account is suspended, or its email address is not verified (when verification is required)",
+            "headers" : {
+              "RateLimit-Limit" : {
+                "$ref" : "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining" : {
+                "$ref" : "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset" : {
+                "$ref" : "#/components/headers/RateLimit-Reset"
+              },
+              "X-Trace-Id" : {
+                "$ref" : "#/components/headers/X-Trace-Id"
+              }
+            }
+          },
+          "429" : {
+            "$ref" : "#/components/responses/TooManyRequests"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/InternalServerError"
+          },
+          "503" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Login is temporarily unavailable because the failed-login counters or MFA tokens cannot be checked",
+            "headers" : {
+              "RateLimit-Limit" : {
+                "$ref" : "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining" : {
+                "$ref" : "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset" : {
+                "$ref" : "#/components/headers/RateLimit-Reset"
+              },
+              "X-Trace-Id" : {
+                "$ref" : "#/components/headers/X-Trace-Id"
+              }
+            }
+          }
+        },
+        "security" : [ ],
+        "summary" : "Finish a login with a passkey",
+        "tags" : [ "Authentication" ]
+      }
+    },
+    "/api/v1/auth/login/passkey/options" : {
+      "post" : {
+        "description" : "Pass the response to `PublicKeyCredential.parseRequestOptionsFromJSON()` and the result to `navigator.credentials.get()`, then send the answer to `POST /api/v1/auth/login/passkey` within 5 minutes. It names no account: the browser offers the passkeys it has.",
+        "operationId" : "createPasskeyLoginOptions",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "The WebAuthn request options, as JSON",
+            "headers" : {
+              "RateLimit-Limit" : {
+                "$ref" : "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining" : {
+                "$ref" : "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset" : {
+                "$ref" : "#/components/headers/RateLimit-Reset"
+              },
+              "X-Trace-Id" : {
+                "$ref" : "#/components/headers/X-Trace-Id"
+              }
+            }
+          },
+          "403" : {
+            "$ref" : "#/components/responses/CrossSiteRequest"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/TooManyRequests"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/InternalServerError"
+          },
+          "503" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Login is temporarily unavailable because the failed-login counters or MFA tokens cannot be checked",
+            "headers" : {
+              "RateLimit-Limit" : {
+                "$ref" : "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining" : {
+                "$ref" : "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset" : {
+                "$ref" : "#/components/headers/RateLimit-Reset"
+              },
+              "X-Trace-Id" : {
+                "$ref" : "#/components/headers/X-Trace-Id"
+              }
+            }
+          }
+        },
+        "security" : [ ],
+        "summary" : "Start a login with a passkey",
         "tags" : [ "Authentication" ]
       }
     },
@@ -3730,6 +3934,485 @@
         "tags" : [ "Two-factor authentication" ]
       }
     },
+    "/api/v1/users/me/passkeys" : {
+      "get" : {
+        "description" : "Oldest first.",
+        "operationId" : "listPasskeys",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PasskeyResponse"
+                  }
+                }
+              }
+            },
+            "description" : "The passkeys",
+            "headers" : {
+              "RateLimit-Limit" : {
+                "$ref" : "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining" : {
+                "$ref" : "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset" : {
+                "$ref" : "#/components/headers/RateLimit-Reset"
+              },
+              "X-Trace-Id" : {
+                "$ref" : "#/components/headers/X-Trace-Id"
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/TooManyRequests"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/InternalServerError"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        }, {
+          "cookieAuth" : [ ]
+        } ],
+        "summary" : "List your passkeys",
+        "tags" : [ "Passkeys" ]
+      },
+      "post" : {
+        "description" : "Takes the credential created with the options of `POST /api/v1/users/me/passkeys/options`. You get an email about it.",
+        "operationId" : "addPasskey",
+        "parameters" : [ {
+          "description" : "Any unique value, e.g. a UUID, up to 255 characters. A retry with the same key within 24 hours gets the first response again, with `Idempotent-Replayed: true`, instead of running twice. Responses with a 5xx status are not kept.",
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 255
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddPasskeyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PasskeyResponse"
+                }
+              }
+            },
+            "description" : "Passkey added",
+            "headers" : {
+              "RateLimit-Limit" : {
+                "$ref" : "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining" : {
+                "$ref" : "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset" : {
+                "$ref" : "#/components/headers/RateLimit-Reset"
+              },
+              "X-Trace-Id" : {
+                "$ref" : "#/components/headers/X-Trace-Id"
+              }
+            }
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Invalid input (see `errors`), or the passkey does not verify or its options expired",
+            "headers" : {
+              "RateLimit-Limit" : {
+                "$ref" : "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining" : {
+                "$ref" : "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset" : {
+                "$ref" : "#/components/headers/RateLimit-Reset"
+              },
+              "X-Trace-Id" : {
+                "$ref" : "#/components/headers/X-Trace-Id"
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "You already have the most passkeys allowed, or this one is already stored",
+            "headers" : {
+              "RateLimit-Limit" : {
+                "$ref" : "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining" : {
+                "$ref" : "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset" : {
+                "$ref" : "#/components/headers/RateLimit-Reset"
+              },
+              "X-Trace-Id" : {
+                "$ref" : "#/components/headers/X-Trace-Id"
+              }
+            }
+          },
+          "422" : {
+            "$ref" : "#/components/responses/IdempotencyKeyReused"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/TooManyRequests"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/InternalServerError"
+          },
+          "503" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Temporarily unavailable because Redis cannot be reached",
+            "headers" : {
+              "RateLimit-Limit" : {
+                "$ref" : "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining" : {
+                "$ref" : "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset" : {
+                "$ref" : "#/components/headers/RateLimit-Reset"
+              },
+              "X-Trace-Id" : {
+                "$ref" : "#/components/headers/X-Trace-Id"
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        }, {
+          "cookieAuth" : [ ]
+        } ],
+        "summary" : "Finish adding a passkey",
+        "tags" : [ "Passkeys" ]
+      }
+    },
+    "/api/v1/users/me/passkeys/options" : {
+      "post" : {
+        "description" : "Pass the response to `PublicKeyCredential.parseCreationOptionsFromJSON()` and the result to `navigator.credentials.create()`, then send the new credential to `POST /api/v1/users/me/passkeys` within 5 minutes. A passkey signs in without an authenticator code, so this needs the password, and a code when two-factor authentication is on. Wrong ones count as failed logins: repeated failures lock the IP and the account (429).",
+        "operationId" : "createPasskeyOptions",
+        "parameters" : [ {
+          "description" : "Any unique value, e.g. a UUID, up to 255 characters. A retry with the same key within 24 hours gets the first response again, with `Idempotent-Replayed: true`, instead of running twice. Responses with a 5xx status are not kept.",
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 255
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PasskeyOptionsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "The WebAuthn creation options, as JSON",
+            "headers" : {
+              "RateLimit-Limit" : {
+                "$ref" : "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining" : {
+                "$ref" : "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset" : {
+                "$ref" : "#/components/headers/RateLimit-Reset"
+              },
+              "X-Trace-Id" : {
+                "$ref" : "#/components/headers/X-Trace-Id"
+              }
+            }
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Invalid input (see `errors`), or the password or code is wrong",
+            "headers" : {
+              "RateLimit-Limit" : {
+                "$ref" : "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining" : {
+                "$ref" : "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset" : {
+                "$ref" : "#/components/headers/RateLimit-Reset"
+              },
+              "X-Trace-Id" : {
+                "$ref" : "#/components/headers/X-Trace-Id"
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "You already have the most passkeys allowed",
+            "headers" : {
+              "RateLimit-Limit" : {
+                "$ref" : "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining" : {
+                "$ref" : "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset" : {
+                "$ref" : "#/components/headers/RateLimit-Reset"
+              },
+              "X-Trace-Id" : {
+                "$ref" : "#/components/headers/X-Trace-Id"
+              }
+            }
+          },
+          "422" : {
+            "$ref" : "#/components/responses/IdempotencyKeyReused"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/TooManyRequests"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/InternalServerError"
+          },
+          "503" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Temporarily unavailable because Redis cannot be reached",
+            "headers" : {
+              "RateLimit-Limit" : {
+                "$ref" : "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining" : {
+                "$ref" : "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset" : {
+                "$ref" : "#/components/headers/RateLimit-Reset"
+              },
+              "X-Trace-Id" : {
+                "$ref" : "#/components/headers/X-Trace-Id"
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        }, {
+          "cookieAuth" : [ ]
+        } ],
+        "summary" : "Start adding a passkey",
+        "tags" : [ "Passkeys" ]
+      }
+    },
+    "/api/v1/users/me/passkeys/{id}" : {
+      "delete" : {
+        "description" : "It can no longer sign in; sessions it opened go on. Needs the password, so the account always keeps a way to sign in. Wrong passwords count as failed logins: repeated failures lock the IP and the account (429).",
+        "operationId" : "removePasskey",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RemovePasskeyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "The passkey is removed",
+            "headers" : {
+              "RateLimit-Limit" : {
+                "$ref" : "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining" : {
+                "$ref" : "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset" : {
+                "$ref" : "#/components/headers/RateLimit-Reset"
+              },
+              "X-Trace-Id" : {
+                "$ref" : "#/components/headers/X-Trace-Id"
+              }
+            }
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Invalid input (see `errors`), or the password is wrong",
+            "headers" : {
+              "RateLimit-Limit" : {
+                "$ref" : "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining" : {
+                "$ref" : "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset" : {
+                "$ref" : "#/components/headers/RateLimit-Reset"
+              },
+              "X-Trace-Id" : {
+                "$ref" : "#/components/headers/X-Trace-Id"
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "You have no passkey with this id",
+            "headers" : {
+              "RateLimit-Limit" : {
+                "$ref" : "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining" : {
+                "$ref" : "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset" : {
+                "$ref" : "#/components/headers/RateLimit-Reset"
+              },
+              "X-Trace-Id" : {
+                "$ref" : "#/components/headers/X-Trace-Id"
+              }
+            }
+          },
+          "429" : {
+            "$ref" : "#/components/responses/TooManyRequests"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/InternalServerError"
+          },
+          "503" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Temporarily unavailable because the failed-login counters cannot be checked",
+            "headers" : {
+              "RateLimit-Limit" : {
+                "$ref" : "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining" : {
+                "$ref" : "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset" : {
+                "$ref" : "#/components/headers/RateLimit-Reset"
+              },
+              "X-Trace-Id" : {
+                "$ref" : "#/components/headers/X-Trace-Id"
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        }, {
+          "cookieAuth" : [ ]
+        } ],
+        "summary" : "Remove a passkey",
+        "tags" : [ "Passkeys" ]
+      }
+    },
     "/api/v1/users/me/password" : {
       "put" : {
         "description" : "Ends every session of the user, including the current one: log in again afterwards. Wrong passwords count as failed logins: repeated failures lock the IP and the account (429).",
@@ -6265,6 +6948,21 @@
         },
         "required" : [ "createdAt", "expiresAt", "id", "name", "scope" ]
       },
+      "AddPasskeyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "credential" : {
+            "type" : "string",
+            "description" : "`credential.toJSON()` of the browser's new credential"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "credential", "name" ]
+      },
       "AdminUpdateUserRequest" : {
         "type" : "object",
         "properties" : {
@@ -6789,6 +7487,60 @@
         },
         "required" : [ "content", "page" ]
       },
+      "PasskeyLoginRequest" : {
+        "type" : "object",
+        "properties" : {
+          "credential" : {
+            "type" : "string",
+            "description" : "`credential.toJSON()` of the browser's answer"
+          }
+        },
+        "required" : [ "credential" ]
+      },
+      "PasskeyOptionsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "description" : "Required when two-factor authentication is on",
+            "example" : "123456",
+            "maxLength" : 20,
+            "minLength" : 0
+          },
+          "currentPassword" : {
+            "type" : "string",
+            "format" : "password",
+            "maxLength" : 128,
+            "minLength" : 0,
+            "writeOnly" : true
+          }
+        },
+        "required" : [ "currentPassword" ]
+      },
+      "PasskeyResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "lastUsedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "synced" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "createdAt", "id", "name", "synced" ]
+      },
       "PasswordResetRequest" : {
         "type" : "object",
         "properties" : {
@@ -6858,7 +7610,7 @@
           "type" : {
             "type" : "string",
             "format" : "uri",
-            "description" : "Identifies the kind of error. `about:blank` for generic HTTP errors (malformed JSON, unsupported media type, ...), otherwise one of:\n\n- `urn:problem:validation-failed`: The request body is invalid; the fields are listed in `errors`\n- `urn:problem:invalid-sort`: The `sort` parameter names a property that cannot be sorted by\n- `urn:problem:page-too-large`: The `page` parameter times `size` is too large\n- `urn:problem:invalid-credentials`: Wrong username, email or password, or a refresh token that is missing, invalid, expired or already used\n- `urn:problem:unauthenticated`: The access token is missing, invalid, expired or revoked\n- `urn:problem:cross-site-request`: A request authenticated by cookie needs an allowed Origin or the header X-Requested-With: XMLHttpRequest\n- `urn:problem:forbidden`: The caller is authenticated but lacks the required role\n- `urn:problem:email-not-verified`: The email address must be verified before logging in\n- `urn:problem:account-suspended`: An administrator suspended this account; it cannot log in\n- `urn:problem:wrong-password`: The caller's current password, required to confirm the change, is missing or wrong\n- `urn:problem:password-too-short`: The new password needs 15 characters, or 8 with two-factor authentication\n- `urn:problem:password-breached`: The new password is common or appeared in a data breach; choose another\n- `urn:problem:invalid-token`: The email verification or password reset token is unknown, used or expired\n- `urn:problem:broadcast-in-progress`: Another broadcast is still being queued or started less than a minute ago; wait and retry\n- `urn:problem:unsubscribe-token-invalid`: The unsubscribe link's token is malformed or was not issued by this server\n- `urn:problem:username-taken`: The username belongs to another account\n- `urn:problem:email-taken`: The email address belongs to another account\n- `urn:problem:owner-required`: Only the owner can change roles and manage administrators\n- `urn:problem:owner-protected`: The owner account cannot be deleted, demoted or suspended, and the OWNER role cannot be assigned, through the API\n- `urn:problem:own-account`: Administrators cannot change, delete or suspend their own account through the admin endpoints\n- `urn:problem:user-not-found`: No user has this id\n- `urn:problem:note-not-found`: The caller has no note with this id\n- `urn:problem:note-limit-reached`: Delete a note before creating another\n- `urn:problem:session-not-found`: The caller has no session with this id\n- `urn:problem:social-account-not-found`: The caller has no linked provider account with this id\n- `urn:problem:access-token-not-found`: The caller has no access token with this id\n- `urn:problem:access-token-lifetime-too-long`: The requested lifetime is longer than this server allows\n- `urn:problem:access-token-limit-reached`: Revoke an access token before creating another\n- `urn:problem:webhook-not-found`: The caller has no webhook endpoint with this id\n- `urn:problem:webhook-delivery-not-found`: The webhook endpoint has no delivery with this id\n- `urn:problem:webhook-delivery-pending`: The webhook delivery is still queued or being sent\n- `urn:problem:webhook-url-invalid`: The webhook URL is invalid or points to a non-public address\n- `urn:problem:webhook-event-type-invalid`: There is no webhook event type with this name\n- `urn:problem:webhook-event-not-allowed`: The caller's role cannot receive this webhook event\n- `urn:problem:webhook-limit-reached`: Delete a webhook endpoint before registering another\n- `urn:problem:webhook-endpoint-disabled`: The webhook endpoint is turned off\n- `urn:problem:webhooks-disabled`: Webhooks are turned off on this server\n- `urn:problem:access-tokens-disabled`: Personal access tokens are turned off on this server\n- `urn:problem:invalid-mfa-code`: The authenticator or recovery code is wrong, expired or already used\n- `urn:problem:mfa-challenge-expired`: The MFA token is unknown, used or expired; log in again\n- `urn:problem:totp-already-enabled`: Two-factor authentication is already enabled\n- `urn:problem:totp-not-enabled`: Two-factor authentication is not enabled, or no enrollment is pending\n- `urn:problem:provider-not-configured`: This login provider is not configured\n- `urn:problem:social-email-unverified`: The provider account has no verified email address to log in with\n- `urn:problem:social-account-conflict`: An account with this email exists but its email is not verified; log in with its password first\n- `urn:problem:conflict`: The change conflicts with data written at the same time; retry it\n- `urn:problem:precondition-failed`: The `If-Match` header does not match the resource's current `ETag`: it changed since it was read; reload it and retry\n- `urn:problem:login-locked`: Too many failed logins for this IP or account; wait for `Retry-After` seconds\n- `urn:problem:login-unavailable`: Login is temporarily unavailable; retry later\n- `urn:problem:idempotency-key-invalid`: The `Idempotency-Key` header is empty or longer than 255 characters\n- `urn:problem:idempotency-key-in-use`: A request with this `Idempotency-Key` is still running; retry it later\n- `urn:problem:idempotency-key-reused`: This `Idempotency-Key` was used for a different request; use a new key\n- `urn:problem:rate-limited`: Too many requests from this IP; wait for `Retry-After` seconds\n- `urn:problem:internal-error`: Unexpected server error; quote `X-Trace-Id` when reporting it",
+            "description" : "Identifies the kind of error. `about:blank` for generic HTTP errors (malformed JSON, unsupported media type, ...), otherwise one of:\n\n- `urn:problem:validation-failed`: The request body is invalid; the fields are listed in `errors`\n- `urn:problem:invalid-sort`: The `sort` parameter names a property that cannot be sorted by\n- `urn:problem:page-too-large`: The `page` parameter times `size` is too large\n- `urn:problem:invalid-credentials`: Wrong username, email or password, or a refresh token that is missing, invalid, expired or already used\n- `urn:problem:unauthenticated`: The access token is missing, invalid, expired or revoked\n- `urn:problem:cross-site-request`: A request authenticated by cookie needs an allowed Origin or the header X-Requested-With: XMLHttpRequest\n- `urn:problem:forbidden`: The caller is authenticated but lacks the required role\n- `urn:problem:email-not-verified`: The email address must be verified before logging in\n- `urn:problem:account-suspended`: An administrator suspended this account; it cannot log in\n- `urn:problem:wrong-password`: The caller's current password, required to confirm the change, is missing or wrong\n- `urn:problem:password-too-short`: The new password needs 15 characters, or 8 with two-factor authentication\n- `urn:problem:password-breached`: The new password is common or appeared in a data breach; choose another\n- `urn:problem:invalid-token`: The email verification or password reset token is unknown, used or expired\n- `urn:problem:broadcast-in-progress`: Another broadcast is still being queued or started less than a minute ago; wait and retry\n- `urn:problem:unsubscribe-token-invalid`: The unsubscribe link's token is malformed or was not issued by this server\n- `urn:problem:username-taken`: The username belongs to another account\n- `urn:problem:email-taken`: The email address belongs to another account\n- `urn:problem:owner-required`: Only the owner can change roles and manage administrators\n- `urn:problem:owner-protected`: The owner account cannot be deleted, demoted or suspended, and the OWNER role cannot be assigned, through the API\n- `urn:problem:own-account`: Administrators cannot change, delete or suspend their own account through the admin endpoints\n- `urn:problem:user-not-found`: No user has this id\n- `urn:problem:note-not-found`: The caller has no note with this id\n- `urn:problem:note-limit-reached`: Delete a note before creating another\n- `urn:problem:session-not-found`: The caller has no session with this id\n- `urn:problem:social-account-not-found`: The caller has no linked provider account with this id\n- `urn:problem:passkey-not-found`: The caller has no passkey with this id\n- `urn:problem:passkey-limit-reached`: Remove a passkey before adding another\n- `urn:problem:invalid-passkey`: The new passkey does not verify, or the options it was created with expired or were used\n- `urn:problem:access-token-not-found`: The caller has no access token with this id\n- `urn:problem:access-token-lifetime-too-long`: The requested lifetime is longer than this server allows\n- `urn:problem:access-token-limit-reached`: Revoke an access token before creating another\n- `urn:problem:webhook-not-found`: The caller has no webhook endpoint with this id\n- `urn:problem:webhook-delivery-not-found`: The webhook endpoint has no delivery with this id\n- `urn:problem:webhook-delivery-pending`: The webhook delivery is still queued or being sent\n- `urn:problem:webhook-url-invalid`: The webhook URL is invalid or points to a non-public address\n- `urn:problem:webhook-event-type-invalid`: There is no webhook event type with this name\n- `urn:problem:webhook-event-not-allowed`: The caller's role cannot receive this webhook event\n- `urn:problem:webhook-limit-reached`: Delete a webhook endpoint before registering another\n- `urn:problem:webhook-endpoint-disabled`: The webhook endpoint is turned off\n- `urn:problem:webhooks-disabled`: Webhooks are turned off on this server\n- `urn:problem:access-tokens-disabled`: Personal access tokens are turned off on this server\n- `urn:problem:invalid-mfa-code`: The authenticator or recovery code is wrong, expired or already used\n- `urn:problem:mfa-challenge-expired`: The MFA token is unknown, used or expired; log in again\n- `urn:problem:totp-already-enabled`: Two-factor authentication is already enabled\n- `urn:problem:totp-not-enabled`: Two-factor authentication is not enabled, or no enrollment is pending\n- `urn:problem:provider-not-configured`: This login provider is not configured\n- `urn:problem:social-email-unverified`: The provider account has no verified email address to log in with\n- `urn:problem:social-account-conflict`: An account with this email exists but its email is not verified; log in with its password first\n- `urn:problem:conflict`: The change conflicts with data written at the same time; retry it\n- `urn:problem:precondition-failed`: The `If-Match` header does not match the resource's current `ETag`: it changed since it was read; reload it and retry\n- `urn:problem:login-locked`: Too many failed logins for this IP or account; wait for `Retry-After` seconds\n- `urn:problem:login-unavailable`: Login is temporarily unavailable; retry later\n- `urn:problem:idempotency-key-invalid`: The `Idempotency-Key` header is empty or longer than 255 characters\n- `urn:problem:idempotency-key-in-use`: A request with this `Idempotency-Key` is still running; retry it later\n- `urn:problem:idempotency-key-reused`: This `Idempotency-Key` was used for a different request; use a new key\n- `urn:problem:rate-limited`: Too many requests from this IP; wait for `Retry-After` seconds\n- `urn:problem:internal-error`: Unexpected server error; quote `X-Trace-Id` when reporting it",
             "example" : "urn:problem:validation-failed"
           }
         },
@@ -6915,6 +7667,19 @@
           }
         },
         "required" : [ "email" ]
+      },
+      "RemovePasskeyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "currentPassword" : {
+            "type" : "string",
+            "format" : "password",
+            "maxLength" : 128,
+            "minLength" : 0,
+            "writeOnly" : true
+          }
+        },
+        "required" : [ "currentPassword" ]
       },
       "SecurityEventResponse" : {
         "type" : "object",

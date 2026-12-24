@@ -85,6 +85,8 @@ push and type-checks it, but check the generator you choose against your own bui
 | `POST` | `/api/v1/auth/register/complete` | sign-up link | `201` + `Location`; creates the account from the link's token, username and password |
 | `POST` | `/api/v1/auth/login` | public | `200` access + refresh token, cookies; `202` + `mfaToken` with 2FA |
 | `POST` | `/api/v1/auth/login/mfa` | MFA token | `200` access + refresh token, cookies |
+| `POST` | `/api/v1/auth/login/passkey/options` | public | `200` options for the browser's [passkey](../security/#passkeys) prompt |
+| `POST` | `/api/v1/auth/login/passkey` | passkey | `200` access + refresh token, cookies; never asks for a code |
 | `GET` | `/api/v1/auth/oauth2/providers` | public | `200` configured providers (GitHub, Google) |
 | `POST` | `/api/v1/auth/oauth2/{provider}` | public | `200` tokens, or `202` + `mfaToken` with 2FA |
 | `POST` | `/api/v1/auth/refresh` | refresh token | `200` new tokens; the refresh token is single-use |
@@ -102,6 +104,10 @@ push and type-checks it, but check the generator you choose against your own bui
 | `POST` | `/api/v1/users/me/mfa/totp/confirm` | authenticated + password + code | `200` recovery codes, shown once |
 | `POST` | `/api/v1/users/me/mfa/totp/recovery-codes` | authenticated + password + authenticator code | `200` new recovery codes, shown once; the old ones stop working |
 | `DELETE` | `/api/v1/users/me/mfa/totp` | authenticated + password + code | `204` |
+| `GET` | `/api/v1/users/me/passkeys` | authenticated | `200` [passkeys](../security/#passkeys): `id`, `name`, `synced`, `createdAt`, `lastUsedAt` |
+| `POST` | `/api/v1/users/me/passkeys/options` | authenticated + password (+ `code` when 2FA is on) | `200` options for the browser's prompt |
+| `POST` | `/api/v1/users/me/passkeys` | authenticated + the new passkey | `201` the stored passkey |
+| `DELETE` | `/api/v1/users/me/passkeys/{id}` | authenticated + password | `204`; it can no longer sign in |
 | `GET` | `/api/v1/users/me/sessions` | authenticated | `200` active sessions, `current` marks this one |
 | `DELETE` | `/api/v1/users/me/sessions` | authenticated | `204`; every other session is logged out at once, this one stays |
 | `DELETE` | `/api/v1/users/me/sessions/{id}` | authenticated | `204`; that device is logged out at once |
@@ -171,6 +177,9 @@ media type, ...) use `about:blank`; everything else uses one of these (the list 
 | `urn:problem:own-account` | 400 | An administrator tried to delete or suspend themselves through `/users/{id}` or `/users/{id}/suspension` |
 | `urn:problem:invalid-mfa-code` | 400 / 401 | The authenticator or recovery code is wrong, expired or used (401 at login) |
 | `urn:problem:mfa-challenge-expired` | 401 | The `mfaToken` is unknown, used or expired; log in again |
+| `urn:problem:invalid-passkey` | 400 | A new passkey does not verify, or its options expired or were used (at login: `invalid-credentials`) |
+| `urn:problem:passkey-not-found` | 404 | The caller has no passkey with this id (other users' passkeys look missing too) |
+| `urn:problem:passkey-limit-reached` | 409 | The caller already has `app.passkeys.max-per-user` passkeys |
 | `urn:problem:social-email-unverified` | 403 | The GitHub/Google account has no verified email |
 | `urn:problem:provider-not-configured` | 404 | Login with this provider is not configured |
 | `urn:problem:totp-already-enabled` / `totp-not-enabled` | 409 | 2FA is already on, or off / not being enrolled |

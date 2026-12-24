@@ -105,6 +105,17 @@ public enum ProblemType {
     /** The caller has no linked provider account with the requested id; other users' look the same as missing. */
     SOCIAL_ACCOUNT_NOT_FOUND("social-account-not-found", "The caller has no linked provider account with this id"),
 
+    /** The caller has no passkey with this id. */
+    PASSKEY_NOT_FOUND("passkey-not-found", "The caller has no passkey with this id"),
+
+    /** The caller has the most passkeys allowed. */
+    PASSKEY_LIMIT_REACHED("passkey-limit-reached", "Remove a passkey before adding another"),
+
+    /** A new passkey does not verify. */
+    INVALID_PASSKEY(
+            "invalid-passkey",
+            "The new passkey does not verify, or the options it was created with expired or were used"),
+
     /** The caller has no access token with the requested id; other users' tokens look the same as missing ones. */
     ACCESS_TOKEN_NOT_FOUND("access-token-not-found", "The caller has no access token with this id"),
 

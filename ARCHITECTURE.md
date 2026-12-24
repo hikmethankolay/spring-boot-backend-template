@@ -6,7 +6,7 @@ How the feature packages under `src/main/java/com/hikmethankolay/template/` depe
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/public/diagrams/package-dependencies-dark.svg" width="720" height="640">
-  <img src="docs/public/diagrams/package-dependencies-light.svg" width="720" height="640" alt="auth depends on account, social, mfa and the core of user, security, mail and token, which import each other; account, social and mfa depend on that core; webhook depends on the core and on mfa for its secret cipher; note depends on the core and on webhook; every package uses audit, common and config; only auth imports social.">
+  <img src="docs/public/diagrams/package-dependencies-light.svg" width="720" height="640" alt="auth depends on account, social, passkey, mfa and the core of user, security, mail and token, which import each other; account, social, passkey and mfa depend on that core; passkey depends on mfa to confirm its owner; webhook depends on the core and on mfa for its secret cipher; note depends on the core and on webhook; every package uses audit, common and config; only auth imports social and passkey.">
 </picture>
 
 Arrows are `import com.hikmethankolay.template.<package>` statements. Every package imports at least one of `audit`, `common` and `config`, so those imports are not drawn; of the three, only `config` imports a feature package (`user`). The diagram is drawn by `package_dependencies` in [`docs/diagrams/ops.py`](docs/diagrams/ops.py).
@@ -24,6 +24,7 @@ Arrows are `import com.hikmethankolay.template.<package>` statements. Every pack
 | [`mail/`](src/main/java/com/hikmethankolay/template/mail) | Outgoing email through a transactional outbox, rendered from the templates in `src/main/resources/mail/` | `EmailOutbox.enqueue`, `MailRenderer`, `SecurityMailer` | owned |
 | [`mfa/`](src/main/java/com/hikmethankolay/template/mfa) | Two-factor authentication: TOTP authenticator apps with encrypted secrets and single-use recovery codes | `MfaController`, `MfaService` | owned |
 | [`note/`](src/main/java/com/hikmethankolay/template/note) | Sample feature: notes owned by a user, to copy for a first feature or delete | `NoteController`, `NoteService`, `NoteRepository` | owned |
+| [`passkey/`](src/main/java/com/hikmethankolay/template/passkey) | Passkeys (WebAuthn): adding, listing and removing them, and checking the ones used to sign in | `PasskeyController`, `PasskeyService` | owned |
 | [`security/`](src/main/java/com/hikmethankolay/template/security) | Stateless JWT security: filter chains, token issuing, user lookup for login and brute-force protection | `SecurityConfig`, `TokenService`, `RateLimitFilter` | owned |
 | [`social/`](src/main/java/com/hikmethankolay/template/social) | Login with GitHub and Google: provider configuration, the authorization code exchange, linking provider accounts to users | `SocialAccountController`, `SocialAccountService`, `SocialProfileClient` | owned |
 | [`token/`](src/main/java/com/hikmethankolay/template/token) | Personal access tokens: long-lived, revocable API keys sent as `Authorization: Bearer pat_...` | `AccessTokenController`, `AccessTokenDecoder`, `AccessTokenPolicy` | owned |
@@ -84,6 +85,7 @@ Errors from the security chain go through `security/SecurityProblemHandler.java:
 - [ADR 16: Audit log](docs/src/content/docs/adr/0016-audit-log.md)
 - [ADR 17: User suspension](docs/src/content/docs/adr/0017-user-suspension.md)
 - [ADR 18: Scheduled jobs on several instances](docs/src/content/docs/adr/0018-multi-instance-scheduling.md)
+- [ADR 19: Passkeys](docs/src/content/docs/adr/0019-passkeys.md)
 
 ## Common changes
 

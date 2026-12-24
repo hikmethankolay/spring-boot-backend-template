@@ -110,6 +110,12 @@ public enum AuditEvent {
     /** A user unlinked an external provider account, which can no longer sign in to theirs. */
     SOCIAL_ACCOUNT_UNLINKED("auth.social_account_unlinked", Level.INFO),
 
+    /** A passkey was added, which can now sign in (details: passkeyId). */
+    PASSKEY_ADDED("user.passkey_added", Level.INFO),
+
+    /** A passkey was removed and can no longer sign in (details: passkeyId). */
+    PASSKEY_REMOVED("user.passkey_removed", Level.INFO),
+
     /** An optional email category was turned on or off (details: category, enabled, source). */
     EMAIL_PREFERENCES_CHANGED("user.email_preferences_changed", Level.INFO),
 

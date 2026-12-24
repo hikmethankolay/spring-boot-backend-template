@@ -11,6 +11,9 @@ releases use [semantic versioning](https://semver.org/). Each release's full lis
 - An example frontend in `examples/frontend/`: sign-up, login with two-factor authentication, password reset, sessions,
   email preferences and the notes, in plain JavaScript. Start it with
   `docker compose --profile frontend up -d frontend`.
+- Passkeys: users add them with their password (and a code when two-factor authentication is on) and sign in with a
+  fingerprint, face or PIN instead of a password and code. New endpoints under `/api/v1/users/me/passkeys` and
+  `/api/v1/auth/login/passkey`, the `passkeys` table (`V24`) and the optional `PASSKEY_RP_ID` (ADR 19).
 
 ### Security
 
@@ -26,7 +29,7 @@ releases use [semantic versioning](https://semver.org/). Each release's full lis
   outbox and the broadcast check now run at a fixed rate (ADR 18).
 - The Kubernetes pod is no longer killed for its memory use under load: the limit is 1 GiB (was 768 MiB) and the heap
   takes 60% of it (was 75%).
-- The guides name `V24` as the first free migration.
+- The guides name the right first free migration.
 
 ### Changed
 

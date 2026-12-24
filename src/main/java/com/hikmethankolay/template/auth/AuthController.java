@@ -4,6 +4,7 @@ import com.hikmethankolay.template.auth.dto.CompleteRegistrationRequest;
 import com.hikmethankolay.template.auth.dto.LoginRequest;
 import com.hikmethankolay.template.auth.dto.MfaChallengeResponse;
 import com.hikmethankolay.template.auth.dto.MfaLoginRequest;
+import com.hikmethankolay.template.auth.dto.PasskeyLoginRequest;
 import com.hikmethankolay.template.auth.dto.RefreshRequest;
 import com.hikmethankolay.template.auth.dto.RegisterRequest;
 import com.hikmethankolay.template.auth.dto.SocialLoginRequest;
@@ -24,6 +25,7 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -234,6 +236,68 @@ public class AuthController {
     public ResponseEntity<TokenResponse> loginWithMfa(
             @Valid @RequestBody MfaLoginRequest request, HttpServletRequest httpRequest) {
         return tokenResponse(authService.loginWithMfa(request.mfaToken(), request.code(), httpRequest.getRemoteAddr()));
+    }
+
+    /**
+     * Starts a login with a passkey.
+     *
+     * @return the browser's options
+     */
+    @PostMapping("/login/passkey/options")
+    @Operation(
+            operationId = "createPasskeyLoginOptions",
+            summary = "Start a login with a passkey",
+            description = "Pass the response to `PublicKeyCredential.parseRequestOptionsFromJSON()` and the result to "
+                    + "`navigator.credentials.get()`, then send the answer to `POST /api/v1/auth/login/passkey` within "
+                    + "5 minutes. It names no account: the browser offers the passkeys it has.")
+    @ApiResponse(
+            responseCode = "200",
+            description = "The WebAuthn request options, as JSON",
+            content = @Content(schema = @Schema(type = "object")))
+    @ApiResponse(
+            responseCode = "503",
+            description = LOGIN_UNAVAILABLE,
+            content = @Content(mediaType = ApiDocs.PROBLEM_JSON, schema = @Schema(ref = ApiDocs.PROBLEM_SCHEMA)))
+    public Map<String, Object> passkeyLoginOptions() {
+        return authService.passkeyLoginOptions();
+    }
+
+    /**
+     * Finishes a login with a passkey.
+     *
+     * @param request the browser's answer
+     * @return the tokens, also set as cookies
+     */
+    @PostMapping("/login/passkey")
+    @Operation(
+            operationId = "loginWithPasskey",
+            summary = "Finish a login with a passkey",
+            description = "Never asks for an authenticator code: the passkey already checked a PIN, fingerprint or "
+                    + "face on top of the device.")
+    @ApiResponse(
+            responseCode = "200",
+            description = "Logged in; the tokens are also set as HttpOnly cookies",
+            headers =
+                    @Header(
+                            name = HttpHeaders.SET_COOKIE,
+                            description = SET_COOKIES,
+                            schema = @Schema(type = "string")),
+            content = @Content(schema = @Schema(implementation = TokenResponse.class)))
+    @ApiResponse(
+            responseCode = "401",
+            description = "The passkey is unknown or does not verify, or the options expired or were used",
+            content = @Content(mediaType = ApiDocs.PROBLEM_JSON, schema = @Schema(ref = ApiDocs.PROBLEM_SCHEMA)))
+    @ApiResponse(
+            responseCode = "403",
+            description =
+                    "The account is suspended, or its email address is not verified (when verification is required)",
+            content = @Content(mediaType = ApiDocs.PROBLEM_JSON, schema = @Schema(ref = ApiDocs.PROBLEM_SCHEMA)))
+    @ApiResponse(
+            responseCode = "503",
+            description = LOGIN_UNAVAILABLE,
+            content = @Content(mediaType = ApiDocs.PROBLEM_JSON, schema = @Schema(ref = ApiDocs.PROBLEM_SCHEMA)))
+    public ResponseEntity<TokenResponse> loginWithPasskey(@Valid @RequestBody PasskeyLoginRequest request) {
+        return tokenResponse(authService.loginWithPasskey(request.credential().toString(), request.isRememberMe()));
     }
 
     /**

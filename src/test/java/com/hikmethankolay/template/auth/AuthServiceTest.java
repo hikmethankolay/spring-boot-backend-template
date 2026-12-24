@@ -21,6 +21,7 @@ import com.hikmethankolay.template.common.ApiException;
 import com.hikmethankolay.template.common.ClientIp;
 import com.hikmethankolay.template.common.SecureTokens;
 import com.hikmethankolay.template.mfa.MfaService;
+import com.hikmethankolay.template.passkey.PasskeyService;
 import com.hikmethankolay.template.security.AppUserDetails;
 import com.hikmethankolay.template.security.LoginAttemptService;
 import com.hikmethankolay.template.security.TokenService;
@@ -78,7 +79,8 @@ class AuthServiceTest {
             socialProviders,
             socialProfiles,
             socialAccounts,
-            mock(KnownDevices.class));
+            mock(KnownDevices.class),
+            mock(PasskeyService.class));
 
     @BeforeEach
     void allowAttempts() {
