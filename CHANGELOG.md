@@ -6,6 +6,8 @@ releases use [semantic versioning](https://semver.org/). Each release's full lis
 
 ## [Unreleased]
 
+## [5.4.0] - 2026-12-25
+
 ### Added
 
 - An example frontend in `examples/frontend/`: sign-up, login with two-factor authentication, password reset, sessions,
@@ -815,7 +817,8 @@ each one.
 - Lockout, startup, rate limit, release and logging follow-ups from the same audit. Rate-limit counters reset once
   on deploy because their Redis keys changed format.
 
-[Unreleased]: https://github.com/hikmethankolay/spring-boot-backend-template/compare/v5.3.0...HEAD
+[Unreleased]: https://github.com/hikmethankolay/spring-boot-backend-template/compare/v5.4.0...HEAD
+[5.4.0]: https://github.com/hikmethankolay/spring-boot-backend-template/compare/v5.3.0...v5.4.0
 [5.3.0]: https://github.com/hikmethankolay/spring-boot-backend-template/compare/v5.2.1...v5.3.0
 [5.2.1]: https://github.com/hikmethankolay/spring-boot-backend-template/compare/v5.2.0...v5.2.1
 [5.2.0]: https://github.com/hikmethankolay/spring-boot-backend-template/compare/v5.1.1...v5.2.0

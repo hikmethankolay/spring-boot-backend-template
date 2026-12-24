@@ -7,8 +7,8 @@ from the template's releases and keep their dependencies current (Dependabot is 
 
 | Version | Supported |
 |---------|-----------|
-| 5.3.x (latest) | Yes |
-| < 5.3 | No |
+| 5.4.x (latest) | Yes |
+| < 5.4 | No |
 
 ## Reporting a vulnerability
 

@@ -36,7 +36,7 @@ spec:
       containers:
         - name: migrate
           # The same image as kustomization.yaml pins; KubernetesManifestTest keeps the two equal.
-          image: ghcr.io/hikmethankolay/spring-boot-backend-template:5.3.0@sha256:b1bebfbada8de0f79d67f0ec61b8c86187bcd56371d2fe616e5d86609b5c018d
+          image: ghcr.io/hikmethankolay/spring-boot-backend-template:5.4.0@sha256:b1bebfbada8de0f79d67f0ec61b8c86187bcd56371d2fe616e5d86609b5c018d
           envFrom:
             - configMapRef:
                 name: app-config
