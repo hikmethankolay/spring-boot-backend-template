@@ -258,6 +258,9 @@ jobs:
         with:
           node-version: '24'
 
+      - name: Test the example frontend
+        run: node --test examples/frontend/api.test.js
+
       - name: Generate the TypeScript client
         run: scripts/client.sh
 
