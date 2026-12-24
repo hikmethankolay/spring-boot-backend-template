@@ -35,8 +35,8 @@ secure login, user accounts, errors, caching, monitoring and deployment. All of 
 
 - Authentication you don't have to write. Short-lived JWTs with rotating refresh tokens and reuse detection,
   logout that really revokes, a list of signed-in devices users can log out, every session ended on a password
-  change, email verification, password reset, two-factor authentication with authenticator apps, login with GitHub
-  and Google, brute-force lockout, rate limiting, security headers and an audit log users can read as their recent
+  change, email verification, password reset, passkeys, two-factor authentication with authenticator apps, login with
+  GitHub and Google, brute-force lockout, rate limiting, security headers and an audit log users can read as their recent
   activity. Users are emailed when someone signs in from a new device or changes their password, email address or
   two-factor settings, and administrators can suspend an account without deleting it.
 - Email that looks finished. HTML templates with a plain-text twin and a shared layout, sent through an outbox
@@ -48,8 +48,10 @@ secure login, user accounts, errors, caching, monitoring and deployment. All of 
 - Production defaults out of the box. One `prod` profile switches on JSON logs, secure cookies, required email
   verification and an internal metrics port. Migrations, Redis caching, an HTML email outbox, query timeouts,
   metrics with alert rules and a Grafana dashboard, tracing, account deletion and data export are already wired in.
-- Tested against the real thing. 600+ tests, 250 of them against real PostgreSQL and Redis containers, alongside
-  architecture rules, mutation testing, a load test and a vulnerability scan of the Docker image in CI.
+  File uploads to S3-compatible storage are one setting away.
+- Tested against the real thing. 600+ tests, 280 of them against real PostgreSQL, Redis and S3-compatible
+  containers, alongside architecture rules, mutation testing, a load test and a vulnerability scan of the Docker image
+  in CI.
 - Ready to ship. Releases publish signed multi-arch images with an SBOM; Kubernetes manifests pass the
   `restricted` Pod Security Standard.
 - One command per task on Linux, macOS and Windows: setup, dev, test, build, run, docker, docs and more.
