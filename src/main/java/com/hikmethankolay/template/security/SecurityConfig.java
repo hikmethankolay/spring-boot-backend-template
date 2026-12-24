@@ -7,8 +7,10 @@ import com.hikmethankolay.template.token.AccessTokenPolicy;
 import com.hikmethankolay.template.token.AccessTokenService;
 import java.util.List;
 import java.util.Map;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.access.hierarchicalroles.RoleHierarchy;
@@ -47,7 +49,9 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.CorsUtils;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.filter.CorsFilter;
 
 /**
  * Stateless JWT security configuration.
@@ -317,10 +321,31 @@ public class SecurityConfig {
     }
 
     /**
+     * Applies the CORS policy ahead of the rate limit and the cookie check as well: preflight requests are answered
+     * here without counting against the client's limits, and a page can read a {@code 429} or {@code 403} of those
+     * filters instead of seeing a network error. Requests from other origins pass on: the cookie check or Spring
+     * Security refuses them.
+     *
+     * @param source the CORS policy
+     * @return the filter, right before {@link RateLimitFilter}
+     */
+    @Bean
+    FilterRegistrationBean<CorsFilter> earlyCorsFilter(CorsConfigurationSource source) {
+        FilterRegistrationBean<CorsFilter> registration = new FilterRegistrationBean<>(new CorsFilter(request -> {
+            CorsConfiguration cors = source.getCorsConfiguration(request);
+            boolean handledHere = CorsUtils.isPreFlightRequest(request)
+                    || (cors != null && cors.checkOrigin(request.getHeader(HttpHeaders.ORIGIN)) != null);
+            return handledHere ? cors : null;
+        }));
+        registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 3);
+        return registration;
+    }
+
+    /**
      * CORS policy for browser clients, restricted to {@code app.cors.allowed-origins}.
      *
      * @param properties application properties holding the allowed origins
-     * @return the CORS configuration picked up by {@code http.cors()}
+     * @return the CORS configuration {@link #earlyCorsFilter} and {@code http.cors()} apply
      */
     @Bean
     CorsConfigurationSource corsConfigurationSource(AppProperties properties) {

@@ -107,6 +107,13 @@ Then open:
 [Try the API](https://hikmethankolay.github.io/spring-boot-backend-template/guides/getting-started/#try-the-api).
 To stop the app, press Ctrl+C and run `scripts/db.sh down`.
 
+To click through sign-up, login, two-factor authentication and the notes in a browser, start the example frontend
+(plain JavaScript, no build step) next to the running app and open http://localhost:3000:
+
+```bash
+docker compose --profile frontend up -d frontend    # or: podman compose ...
+```
+
 ## Features
 
 | Area | What you get |

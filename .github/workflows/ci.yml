@@ -85,7 +85,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build image
-        run: docker build -t ci-app .
+        # Maven Central sometimes answers 429 to GitHub's shared runners; finished layers are kept between the tries.
+        run: |
+          for wait in 60 120 0; do
+            docker build -t ci-app . && exit 0
+            sleep "$wait"
+          done
+          exit 1
 
       # Fails on fixable critical/high vulnerabilities in the OS packages or Java dependencies.
       - name: Scan image with Trivy
@@ -251,6 +257,9 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
+
+      - name: Test the example frontend
+        run: node --test examples/frontend/api.test.js
 
       - name: Generate the TypeScript client
         run: scripts/client.sh

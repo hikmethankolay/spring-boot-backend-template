@@ -35,6 +35,10 @@ Each setting can still be overridden with its environment variable.
 
 ## Deploying
 
+The image starts with a Java AOT cache: the build runs the app once, without a database, and records the classes it
+loads. That cut the start from 7.2 to 3.0 seconds (two processors, 1 GiB) and adds about 38 MB to the download. A
+cache that does not fit the runtime or the jars is ignored, and the app starts as before.
+
 The Docker image (multi-stage, layered jar) runs a Java runtime cut down with `jlink` to the modules the app uses, on
 a distroless base pinned by digest: no shell, no package manager, nothing an attacker could use after getting in. It
 runs as the non-root user `10001` and exposes `8080` for the API and `8081` for Actuator. It has no `HEALTHCHECK`

@@ -3,6 +3,7 @@
 #   scripts/docker.sh up   -> PostgreSQL + Redis + app image ("app" profile)
 #   docker compose --profile monitoring up -d -> Prometheus (http://localhost:9090) with the alert
 #                            rules and Grafana (http://localhost:3001, admin/admin) with the dashboard
+#   docker compose --profile frontend up -d frontend -> example frontend (http://localhost:3000)
 name: spring-boot-template
 
 services:
@@ -80,6 +81,18 @@ services:
       redis:
         condition: service_healthy
     # No healthcheck: the image is distroless (no shell or HTTP client). Readiness is at /actuator/health/readiness.
+    security_opt:
+      - no-new-privileges:true
+
+  frontend:
+    # Static files only: the browser calls the API on http://localhost:8080 itself.
+    profiles: ["frontend"]
+    image: nginx:1.30-alpine
+    volumes:
+      - ./examples/frontend:/usr/share/nginx/html:ro,z
+      - ./examples/frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro,z
+    ports:
+      - "127.0.0.1:3000:80"
     security_opt:
       - no-new-privileges:true
 

@@ -44,13 +44,14 @@ Package paths are relative to `src/main/java/com/hikmethankolay/template/`.
 The checks in order, for `POST /api/v1/notes` with a bearer token:
 
 1. `common/TraceIdResponseFilter.java:doFilterInternal` adds the trace id as the `X-Trace-Id` response header (`@Order(Ordered.HIGHEST_PRECEDENCE + 2)`).
-2. `security/RateLimitFilter.java:doFilterInternal` counts the client IP in a Redis sliding window and answers `429` over the limit (`HIGHEST_PRECEDENCE + 3`).
-3. `security/CookieCsrfFilter.java:doFilterInternal` rejects a cookie-authenticated, state-changing request from an origin that is not allowed with `403` (`HIGHEST_PRECEDENCE + 4`).
-4. `security/SecurityConfig.java:apiFilterChain` (`@Order(2)`) takes the request because the path is not in `PUBLIC_PATHS`, which `publicFilterChain` (`@Order(1)`) matches; `bearerTokenResolver` reads the token from the `Authorization` header or the auth cookie.
-5. `token/AccessTokenDecoder.java:decode` checks a `pat_` value against the database through `AccessTokenService` and passes any other value to the JWT decoder built in `SecurityConfig.jwtDecoder`.
-6. `token/AccessTokenPolicy.java:authorize` requires an authenticated caller and limits what a personal access token may reach.
-7. `common/IdempotencyFilter.java:doFilterInternal` runs after Spring Security, so it knows the caller, and replays or rejects a repeated `Idempotency-Key`.
-8. `note/NoteController.java:create` calls `note/NoteService.java:create`, which takes a per-user advisory lock with `NoteRepository.lockUser`, checks the note limit with `NoteRepository.countByUserId`, saves the note and calls `WebhookEvents.publish` in the same transaction.
+2. `security/SecurityConfig.java:earlyCorsFilter` answers preflight requests and adds the CORS headers, so a browser can read the rejections below (`HIGHEST_PRECEDENCE + 3`).
+3. `security/RateLimitFilter.java:doFilterInternal` counts the client IP in a Redis sliding window and answers `429` over the limit (`HIGHEST_PRECEDENCE + 4`).
+4. `security/CookieCsrfFilter.java:doFilterInternal` rejects a cookie-authenticated, state-changing request from an origin that is not allowed with `403` (`HIGHEST_PRECEDENCE + 5`).
+5. `security/SecurityConfig.java:apiFilterChain` (`@Order(2)`) takes the request because the path is not in `PUBLIC_PATHS`, which `publicFilterChain` (`@Order(1)`) matches; `bearerTokenResolver` reads the token from the `Authorization` header or the auth cookie.
+6. `token/AccessTokenDecoder.java:decode` checks a `pat_` value against the database through `AccessTokenService` and passes any other value to the JWT decoder built in `SecurityConfig.jwtDecoder`.
+7. `token/AccessTokenPolicy.java:authorize` requires an authenticated caller and limits what a personal access token may reach.
+8. `common/IdempotencyFilter.java:doFilterInternal` runs after Spring Security, so it knows the caller, and replays or rejects a repeated `Idempotency-Key`.
+9. `note/NoteController.java:create` calls `note/NoteService.java:create`, which takes a per-user advisory lock with `NoteRepository.lockUser`, checks the note limit with `NoteRepository.countByUserId`, saves the note and calls `WebhookEvents.publish` in the same transaction.
 
 Errors from the security chain go through `security/SecurityProblemHandler.java:commence` (401) and `handle` (403) to `common/GlobalExceptionHandler.java`, which also renders every `ApiException` thrown by a service as a problem detail.
 
