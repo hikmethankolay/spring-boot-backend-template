@@ -349,7 +349,7 @@ Requests wait for a database connection.
 
 ### HeapAlmostFull
 
-Heap above 90% for 10 minutes. Raise the container memory limit (the JVM uses 75% of it). If usage keeps climbing
+Heap above 90% for 10 minutes. Raise the container memory limit (the JVM uses 60% of it). If usage keeps climbing
 after restarts, take a heap dump to look for a leak.
 
 ### ContainerOOMKilled
@@ -360,5 +360,5 @@ stacks, direct buffers) did not fit next to it.
 
 1. `kubectl -n backend describe pod <pod>` shows `Last State: Terminated, Reason: OOMKilled`.
 2. Raise the memory limit in `deploy/kubernetes/deployment.yaml`, or lower the heap's share of it
-   (`-XX:MaxRAMPercentage=75` in the `Dockerfile`'s `ENTRYPOINT`).
+   (`-XX:MaxRAMPercentage=60` in the `Dockerfile`'s `ENTRYPOINT`).
 3. **Impact:** requests in flight on that pod failed; the other replicas kept serving.

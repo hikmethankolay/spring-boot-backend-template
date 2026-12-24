@@ -6,11 +6,18 @@ releases use [semantic versioning](https://semver.org/). Each release's full lis
 
 ## [Unreleased]
 
+### Security
+
+- Docs site: domutils 4.1, semver 7.8.6 and postcss-selector-parser 7.2 for eight parser advisories. They affect the
+  build only; the site ships static files.
+
 ### Fixed
 
 - Slow webhook receivers no longer hold up the email outbox. With virtual threads on, Spring runs every `fixedDelay`
   job on one thread, so a webhook run of several minutes delayed email retries, resent links and broadcasts. The
   outbox and the broadcast check now run at a fixed rate (ADR 18).
+- The Kubernetes pod is no longer killed for its memory use under load: the limit is 1 GiB (was 768 MiB) and the heap
+  takes 60% of it (was 75%).
 - The guides name `V24` as the first free migration.
 
 ### Changed
