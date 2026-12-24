@@ -32,7 +32,7 @@ import org.springframework.web.util.WebUtils;
  * Bearer header are not affected: a browser never adds that header on its own.</p>
  */
 @Component
-@Order(Ordered.HIGHEST_PRECEDENCE + 4)
+@Order(Ordered.HIGHEST_PRECEDENCE + 5)
 public class CookieCsrfFilter extends OncePerRequestFilter {
 
     private static final Set<String> SAFE_METHODS = Set.of("GET", "HEAD", "OPTIONS", "TRACE");
