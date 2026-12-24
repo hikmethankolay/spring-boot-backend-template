@@ -273,8 +273,8 @@ HTTPS URL (providers call it server to server), and set up SPF, DKIM and DMARC f
 provider. Account and security emails are transactional and carry no unsubscribe link.
 
 Owner broadcasts drain after every other email waiting. Each instance sends one email per transaction, as fast as
-SMTP accepts them, for at most one `MAIL_OUTBOX_POLL_INTERVAL` (10 s), then pauses for one interval; the outbox has
-no rate limit of its own. Check that this stays under your provider's sending rate, and as volume grows,
+SMTP accepts them, until the outbox is empty; a run lasts about one `MAIL_OUTBOX_POLL_INTERVAL` (10 s) and the next
+one takes over. The outbox has no rate limit of its own. Check that this stays under your provider's sending rate, and as volume grows,
 send from a separate subdomain so the reputation of broadcasts cannot hurt password resets.
 
 ## Checklist

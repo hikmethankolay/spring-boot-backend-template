@@ -10,6 +10,9 @@ spring:
         await-termination: true
         await-termination-period: 25s
     scheduling:
+      pool:
+        # Only used with virtual threads off: one slow webhook run must not hold up the email outbox.
+        size: 3
       # An email being sent when the app stops finishes instead of being interrupted and sent again after restart.
       shutdown:
         await-termination: true

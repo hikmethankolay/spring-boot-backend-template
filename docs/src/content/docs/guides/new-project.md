@@ -18,7 +18,7 @@ description: Turn the template into your own project.
    guides, and the documentation site's address. If `origin` is missing or still the template, it stops before
    changing anything; pass your repository with `--repo owner/name`. It refuses to run twice.
 3. Add your tables as new Flyway migrations in `src/main/resources/db/migration`, numbered after the last one
-   (`V23__create_orders.sql` after the template's `V22`, ...). Never edit a migration that has already been applied.
+   (`V24__create_orders.sql` after the template's `V23`, ...). Never edit a migration that has already been applied.
 4. Add each feature as its own package next to `user/`, with its own controller, service, repository and `dto/`.
    The sample `note/` package shows all of it; see [Your first feature](../first-feature/), which also says how to
    delete it.

@@ -158,8 +158,8 @@ Past 300 users the run broke down, mostly because of how it was run rather than 
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on pushes to `main`, on pull requests and by hand. Its eight jobs run in parallel and
-each fails on its own:
+`.github/workflows/ci.yml` runs on pushes to `main`, on pull requests and by hand. Its eight jobs each
+fail on their own; those that compile the code wait for **build**:
 
 - **build:** `./mvnw verify`, the tests and every quality gate above, then uploads the coverage report.
 - **windows:** `scripts\test.bat --unit`, `scripts\docs.bat` and `scripts\build.bat --skip-tests`, so the `.bat`
@@ -170,7 +170,7 @@ each fails on its own:
   are allowlisted by exact value in `.gitleaks.toml` (so this also works in a repository created from the template);
   `.gitleaksignore` lists two findings from this repository's own history (`rename-project.sh` deletes it). Anything
   new fails the job.
-- **zap:** starts the app with `docker compose --profile app` and runs a ZAP baseline scan against it, failing on any
+- **zap:** starts the image built by **image** with `docker compose --profile app` and runs a ZAP baseline scan against it, failing on any
   alert that `.zap/rules.tsv` does not ignore with a reason. The scan is passive and reaches what is public without
   a token (security headers, error responses); Swagger UI and the OpenAPI document are out of its scope.
 - **docs:** `scripts/docs.sh`, which fails on undocumented code, then uploads the Java reference.

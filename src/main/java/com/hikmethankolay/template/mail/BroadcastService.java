@@ -241,9 +241,10 @@ public class BroadcastService {
     /**
      * Resumes, once a minute, the broadcasts whose queuing stopped: unfinished and without progress for five minutes,
      * because their instance crashed or was stopped. Each continues after the last user id saved with its last batch.
-     * One instance at a time claims them, under the start lock.
+     * One instance at a time claims them, under the start lock. At a fixed rate for the reason given at
+     * {@link EmailOutbox#sendDue()}.
      */
-    @Scheduled(fixedDelay = 60_000, initialDelay = 60_000)
+    @Scheduled(fixedRate = 60_000, initialDelay = 60_000)
     public void resumeStalled() {
         List<Long> stalled = newTransaction.execute(status -> {
             if (!Boolean.TRUE.equals(

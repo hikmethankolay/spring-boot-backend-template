@@ -160,7 +160,7 @@ class WebhookUnitsTest {
 
     @Test
     void theDeadlineFiresWhenTheCallerHoldsTheOnlySchedulerThread() throws Exception {
-        // As in production with virtual threads off: @Scheduled runs send() on Boot's one-thread scheduler.
+        // The worst case with virtual threads off: every other thread of Boot's scheduler is busy.
         WebhookProperties properties = properties(true, true, Duration.ofSeconds(1));
         WebhookSender sender = new WebhookSender(properties, new WebhookAddressPolicy(properties));
         try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {

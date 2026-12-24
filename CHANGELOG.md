@@ -6,6 +6,18 @@ releases use [semantic versioning](https://semver.org/). Each release's full lis
 
 ## [Unreleased]
 
+### Fixed
+
+- Slow webhook receivers no longer hold up the email outbox. With virtual threads on, Spring runs every `fixedDelay`
+  job on one thread, so a webhook run of several minutes delayed email retries, resent links and broadcasts. The
+  outbox and the broadcast check now run at a fixed rate (ADR 18).
+- The guides name `V24` as the first free migration.
+
+### Changed
+
+- Spring Boot 4.2.1.
+- CI builds the Docker image once and scans that image with ZAP too.
+
 ## [5.3.0] - 2026-12-12
 
 ### Security
