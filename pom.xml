@@ -25,7 +25,7 @@
 
     <properties>
         <java.version>25</java.version>
-        <springdoc.version>3.2.1</springdoc.version>
+        <springdoc.version>3.3.1</springdoc.version>
         <archunit.version>1.5.1</archunit.version>
         <aws-sdk.version>2.61.7</aws-sdk.version>
         <!-- Argon2PasswordEncoder needs BouncyCastle; Spring Boot does not manage its version. -->
@@ -33,12 +33,12 @@
         <!-- Validates responses against api/openapi.json; uses Jackson 3, like the application. -->
         <json-schema-validator.version>3.0.9</json-schema-validator.version>
         <webauthn4j.version>0.32.1.RELEASE</webauthn4j.version>
-        <error-prone.version>2.53.0</error-prone.version>
+        <error-prone.version>2.54.0</error-prone.version>
         <spotless.version>3.12.0</spotless.version>
         <palantir-java-format.version>2.102.0</palantir-java-format.version>
         <spotbugs-maven-plugin.version>4.10.5.0</spotbugs-maven-plugin.version>
         <findsecbugs.version>1.14.0</findsecbugs.version>
-        <pitest.version>1.30.2</pitest.version>
+        <pitest.version>1.31.1</pitest.version>
         <pitest-junit5.version>1.2.3</pitest-junit5.version>
     </properties>
 
