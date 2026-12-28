@@ -220,7 +220,7 @@ public class FileService {
                     .orElseThrow(() -> new ApiException(
                             HttpStatus.UNSUPPORTED_MEDIA_TYPE,
                             ProblemType.FILE_TYPE_NOT_ALLOWED,
-                            "Only PNG, JPEG, GIF and PDF files are accepted."));
+                            "Only PNG, JPEG, GIF, WebP and PDF files are accepted."));
         } catch (IOException ex) {
             throw new UncheckedIOException(ex);
         }

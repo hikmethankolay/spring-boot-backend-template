@@ -557,8 +557,8 @@ owner's endpoints receive nothing. See [the SSRF guard](../webhooks/#how-it-is-s
 
 ## File uploads
 
-Uploads are off by default. When on, the file's type is recognized from its first bytes (PNG, JPEG, GIF or PDF), never
-taken from the client; size and count are limited; names lose paths and control characters; objects are stored under
+Uploads are off by default. When on, the file's type is recognized from its first bytes (PNG, JPEG, GIF, WebP or PDF),
+never taken from the client; size and count are limited; names lose paths and control characters; objects are stored under
 random keys. Downloads go through the API, which checks the owner, and are always an `application/octet-stream`
 attachment with `nosniff`, so an uploaded file never renders on the API's origin. Files are **not scanned for
 malware**. See [File uploads](../files/).

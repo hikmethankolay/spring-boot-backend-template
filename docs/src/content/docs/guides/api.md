@@ -214,7 +214,7 @@ media type, ...) use `about:blank`; everything else uses one of these (the list 
 | `urn:problem:file-not-found` | 404 | The caller has no file with this id |
 | `urn:problem:file-limit-reached` | 409 | The caller already has `app.files.max-per-user` files |
 | `urn:problem:file-too-large` | 413 | The upload is larger than `app.files.max-size` |
-| `urn:problem:file-type-not-allowed` | 415 | The contents are not a PNG, JPEG, GIF or PDF |
+| `urn:problem:file-type-not-allowed` | 415 | The contents are not a PNG, JPEG, GIF, WebP or PDF |
 | `urn:problem:file-storage-unavailable` | 503 | The object storage failed or did not answer; retry later |
 | `urn:problem:username-taken` / `email-taken` | 409 | The username or email belongs to another account (`POST /register` never answers `email-taken`) |
 | `urn:problem:password-too-short` | 400 | The new password has fewer than 15 characters (8 with two-factor authentication) |

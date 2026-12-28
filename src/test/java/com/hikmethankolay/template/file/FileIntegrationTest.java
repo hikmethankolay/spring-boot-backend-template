@@ -117,6 +117,16 @@ class FileIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    void aWebpImageIsAcceptedButNotAnotherRiffFile() throws Exception {
+        String token = registerAndLogin(uniqueUsername());
+        upload(token, "a.webp", "RIFF1234WEBPVP8 ".getBytes(StandardCharsets.US_ASCII))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.contentType").value("image/webp"));
+        upload(token, "a.webp", "RIFF1234WAVEfmt ".getBytes(StandardCharsets.US_ASCII))
+                .andExpect(status().isUnsupportedMediaType());
+    }
+
+    @Test
     void concurrentUploadsStayWithinTheLimit() throws Exception {
         long userId = register(uniqueUsername());
         Callable<Boolean> upload = () -> {

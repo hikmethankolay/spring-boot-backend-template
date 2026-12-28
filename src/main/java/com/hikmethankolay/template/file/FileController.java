@@ -103,7 +103,7 @@ public class FileController {
     @Operation(
             operationId = "uploadFile",
             summary = "Upload a file",
-            description = "Accepts PNG, JPEG, GIF and PDF, recognized by their contents.")
+            description = "Accepts PNG, JPEG, GIF, WebP and PDF, recognized by their contents.")
     @ApiResponse(
             responseCode = "201",
             description = "File stored",

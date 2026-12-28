@@ -24,8 +24,8 @@ curl -H "Authorization: Bearer $TOKEN" -OJ http://localhost:8080/api/v1/files/1/
 
 ## Rules
 
-- **Types:** PNG, JPEG, GIF and PDF, recognized by their first bytes. The name and `Content-Type` the client sends are
-  not trusted. Add a constant to `FileType` for another type.
+- **Types:** PNG, JPEG, GIF, WebP and PDF, recognized by their first bytes. The name and `Content-Type` the client sends
+  are not trusted. Add a constant to `FileType` for another type.
 - **Limits:** `FILES_MAX_SIZE` (10 MB) per file and `FILES_MAX_PER_USER` (100) files. Tomcat stops reading an upload that
   is too large, and may close the connection before the client has read the `413`; check the size in the client too.
 - **Access:** only the owner. Everyone else, administrators included, gets `404`.

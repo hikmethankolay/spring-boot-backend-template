@@ -6,6 +6,10 @@ releases use [semantic versioning](https://semver.org/). Each release's full lis
 
 ## [Unreleased]
 
+### Added
+
+- File uploads accept WebP images.
+
 ## [5.4.0] - 2026-12-25
 
 ### Added

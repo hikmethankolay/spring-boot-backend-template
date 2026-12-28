@@ -23,6 +23,9 @@ class FileUnitsTest {
         assertThat(FileType.of(new byte[] {(byte) 0xff, (byte) 0xd8, (byte) 0xff, (byte) 0xe0}))
                 .contains(FileType.JPEG);
         assertThat(FileType.of("GIF89a".getBytes(StandardCharsets.US_ASCII))).contains(FileType.GIF);
+        assertThat(FileType.of(riff("WEBP"))).contains(FileType.WEBP);
+        assertThat(FileType.of(riff("WAVE"))).isEmpty();
+        assertThat(FileType.of(riff("WEB"))).isEmpty();
         assertThat(FileType.of("%PDF-1.7".getBytes(StandardCharsets.US_ASCII))).contains(FileType.PDF);
         assertThat(FileType.of("<html>".getBytes(StandardCharsets.US_ASCII))).isEmpty();
         assertThat(FileType.of("%PD".getBytes(StandardCharsets.US_ASCII))).isEmpty();
@@ -80,6 +83,11 @@ class FileUnitsTest {
                         ex -> assertThat(ex.getStatusCode().value()).isEqualTo(503));
         assertThatThrownBy(() -> storage.delete(key)).isInstanceOf(SdkException.class);
         storage.destroy();
+    }
+
+    /** The start of a RIFF file: a size with bytes above 127, then the format. */
+    private static byte[] riff(String format) {
+        return ("RIFF\u00a4\u00ff\u0001\0" + format).getBytes(StandardCharsets.ISO_8859_1);
     }
 
     private static FileProperties properties(boolean enabled, String endpoint, String key, long maxSize) {
