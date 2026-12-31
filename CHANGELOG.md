@@ -10,6 +10,11 @@ releases use [semantic versioning](https://semver.org/). Each release's full lis
 
 - File uploads accept WebP images.
 
+### Fixed
+
+- Rate limiting: a client that waited `Retry-After` could be rejected again, for up to most of another window, because
+  rejected requests were counted into the next one. They are no longer counted.
+
 ## [5.4.0] - 2026-12-25
 
 ### Added

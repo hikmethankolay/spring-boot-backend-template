@@ -34,7 +34,8 @@ import org.springframework.web.util.pattern.PathPatternParser;
  * Limits every client IP to {@code app.rate-limit.requests-per-minute} requests per minute, and to the stricter
  * {@code app.rate-limit.routes} on the paths they name (e.g. 5 sign-ups per hour), each as a
  * sliding window: the previous minute's count is weighted by how much of it still overlaps the last
- * 60 seconds, so a client cannot send twice the limit around the turn of a minute.
+ * 60 seconds, so a client cannot send twice the limit around the turn of a minute. Rejected requests are not
+ * counted, so a client that waits {@code Retry-After} is let through.
  *
  * <p>Counters live in Redis, so the limit holds across all instances. Every response carries the
  * IETF draft headers {@code RateLimit-Limit}, {@code RateLimit-Remaining} and {@code RateLimit-Reset}
@@ -56,13 +57,17 @@ public class RateLimitFilter extends OncePerRequestFilter {
     /**
      * Atomically counts the request in the current window (expiring after two windows, so the next
      * window can still read it) and returns the sliding count: the current window plus the previous
-     * one weighted by {@code ARGV[2] / ARGV[3]}, the share of it still inside the last minute.
+     * one weighted by {@code ARGV[2] / ARGV[3]}, the share of it still inside the last minute. A request over the
+     * limit ({@code ARGV[4]}) is taken back: carried into the next window, it would keep the client blocked after
+     * {@code Retry-After}.
      */
     private static final RedisScript<Long> INCREMENT = RedisScript.of("""
             local current = redis.call('INCR', KEYS[1])
             if current == 1 then redis.call('PEXPIRE', KEYS[1], ARGV[1]) end
             local previous = tonumber(redis.call('GET', KEYS[2]) or '0')
-            return current + math.floor(previous * tonumber(ARGV[2]) / tonumber(ARGV[3]))""", Long.class);
+            local count = current + math.floor(previous * tonumber(ARGV[2]) / tonumber(ARGV[3]))
+            if count > tonumber(ARGV[4]) then redis.call('DECR', KEYS[1]) end
+            return count""", Long.class);
 
     private final StringRedisTemplate redis;
 
@@ -185,7 +190,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 List.of(key + index, key + (index - 1)),
                 Long.toString(2 * windowMillis),
                 Long.toString(remainingMillis),
-                Long.toString(windowMillis));
+                Long.toString(windowMillis),
+                Integer.toString(limit));
         return new Window(count, limit, Math.ceilDiv(remainingMillis, 1000));
     }
 
