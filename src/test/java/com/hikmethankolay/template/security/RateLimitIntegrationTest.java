@@ -1,5 +1,6 @@
 package com.hikmethankolay.template.security;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
@@ -103,6 +104,25 @@ class RateLimitIntegrationTest extends IntegrationTest {
         redis.opsForValue().set("spring-boot-template:rate-limit:{" + ip + "}:" + previousWindow, "100000");
 
         mockMvc.perform(get("/api/v1/users/me").with(fromIp(ip))).andExpect(status().isTooManyRequests());
+    }
+
+    @Test
+    void rejectedRequestsDoNotBlockTheNextWindow() throws Exception {
+        awayFromTheMinuteBoundary();
+        String ip = randomIp();
+        String client = "spring-boot-template:rate-limit:{" + ip + "}:";
+        long window = System.currentTimeMillis() / 60_000;
+        for (int i = 0; i < 3; i++) {
+            mockMvc.perform(get("/api/v1/users/me").with(fromIp(ip))).andExpect(status().isUnauthorized());
+        }
+        for (int i = 0; i < 20; i++) {
+            mockMvc.perform(get("/api/v1/users/me").with(fromIp(ip))).andExpect(status().isTooManyRequests());
+        }
+        assertThat(redis.opsForValue().get(client + window)).isEqualTo("3");
+
+        // As if Retry-After had passed: the full window is now the previous one.
+        redis.rename(client + window, client + (window - 1));
+        mockMvc.perform(get("/api/v1/users/me").with(fromIp(ip))).andExpect(status().isUnauthorized());
     }
 
     @Test

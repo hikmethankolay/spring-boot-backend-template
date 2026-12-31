@@ -14,9 +14,11 @@ matters is how many wrong passwords an IP or an account has collected, not how m
 
 ## Decision
 
-**A sliding window in Redis.** `RateLimitFilter` counts every request in a Redis key per client and window, with one
+**A sliding window in Redis.** `RateLimitFilter` counts requests in a Redis key per client and window, with one
 Lua script that increments the current window and adds the previous window's count weighted by how much of it still
-overlaps. A plain fixed window would let a client send twice the limit around the turn of a minute. Keys are
+overlaps. A plain fixed window would let a client send twice the limit around the turn of a minute. The script takes
+a rejected request back: carried into the next window, it would keep a client blocked after the `Retry-After` it was
+told to wait. Keys are
 `<spring.application.name>:rate-limit:{<client>}:…`; the braces put all of one client's keys in the same Redis Cluster
 slot.
 
